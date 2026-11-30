@@ -62,50 +62,234 @@
     .nav-icon { font-size: 24px; margin-bottom: 4px; }
     .nav-text { font-size: 12px; }
 
-    /* --- CHAT SCREEN --- */
-    #chatScreen { display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: var(--bg-gradient); z-index: 999; overflow: hidden; }
-    .chat-header { display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(10, 15, 28, 0.8); backdrop-filter: blur(10px); border-bottom: 1px solid var(--glass-border); z-index: 10; flex-shrink: 0; }
-    .chat-header-left { display: flex; align-items: center; gap: 10px; }
-    .chat-header-left span { font-size: 24px; cursor: pointer; padding-right: 5px; color: var(--primary); }
-    .chat-header-avatar { width: 40px; height: 40px; background: #1a2a40; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 20px; color: var(--primary); border: 1px solid var(--primary); }
-    .chat-header-name { font-weight: bold; font-size: 16px; color: white; }
-    .chat-header-status { font-size: 12px; color: var(--primary); }
-    .chat-header-icons { display: flex; gap: 20px; font-size: 20px; cursor: pointer; color: var(--primary); }
+    /* ========== CHAT SCREEN - PREMIUM REDESIGN ========== */
+#chatScreen {
+    display: none;
+    flex-direction: column;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100dvh;
+    background: #0B1020;
+    z-index: 999;
+    overflow: hidden;
+}
 
-    .lang-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: var(--glass-bg); border-bottom: 1px solid var(--glass-border); flex-shrink: 0; z-index: 10; }
-    select { padding: 8px; border: 1px solid var(--glass-border); border-radius: 8px; font-size: 14px; background: rgba(0,0,0,0.3); color: white; width: 42%; outline: none; }
-    select option { background: var(--bg-dark); color: white; }
+/* Header */
+.chat-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 15px;
+    background: #0B1220;
+    border-bottom: 1px solid #29364B;
+    z-index: 10;
+    flex-shrink: 0;
+}
 
-    .chat-container { flex: 1; min-height: 0; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; -webkit-overflow-scrolling: touch; }
-    
-    /* --- WHATSAPP STYLE CHAT BUBBLES --- */
-    .message { max-width: 85%; padding: 10px 14px; border-radius: 12px; font-size: 15px; line-height: 1.4; word-wrap: break-word; display: flex; flex-direction: column; gap: 5px; position: relative; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
-    
-    .msg-a { align-self: flex-start; background: rgba(255, 255, 255, 0.1); border: 1px solid var(--glass-border); border-top-left-radius: 2px; }
-    .msg-a .original { color: var(--text-muted); border-bottom: 1px solid rgba(255,255,255,0.1); }
-    
-    .msg-b { align-self: flex-end; background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%); border-top-right-radius: 2px; box-shadow: 0 4px 15px var(--primary-glow); }
-    .msg-b .original { color: rgba(255,255,255,0.7); border-bottom: 1px solid rgba(255,255,255,0.2); }
-    .msg-b .translated { color: white; }
-    
-    .message .original { font-size: 13px; font-style: italic; padding-bottom: 5px; margin-bottom: 5px; }
-    .message .translated { font-size: 16px; font-weight: 500; color: white; }
-    
-    .msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 3px; font-size: 11px; color: var(--text-muted); margin-top: 4px; }
-    .msg-b .msg-meta { color: rgba(255,255,255,0.8); }
-    .checkmark { font-size: 14px; color: var(--text-muted); }
-    .checkmark.read { color: #00d2ff; }
+.chat-header-left { display: flex; align-items: center; gap: 12px; }
+.chat-header-left span { font-size: 24px; cursor: pointer; color: #22D3EE; }
+.chat-header-avatar {
+    width: 42px; height: 42px;
+    background: #111A2B;
+    border-radius: 50%;
+    display: flex; justify-content: center; align-items: center;
+    font-size: 20px; color: #22D3EE;
+    border: 1px solid #29364B;
+}
+.chat-header-name { font-weight: 600; font-size: 17px; color: #F4F7FF; letter-spacing: 0.3px; }
+.chat-header-status { font-size: 12px; color: #00BFA6; font-weight: 500; }
+.chat-header-icons { display: flex; gap: 18px; font-size: 20px; cursor: pointer; color: #9AA8C2; }
+.chat-header-icons span:hover { color: #22D3EE; transition: 0.2s; }
 
-    /* --- INPUT AREA --- */
-    .bottom-bar { display: flex; background: rgba(10, 15, 28, 0.9); backdrop-filter: blur(10px); padding: 10px; gap: 8px; align-items: flex-end; flex-shrink: 0; border-top: 1px solid var(--glass-border); z-index: 10; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-    .icon-btn { background: #fff; border: none; border-radius: 50%; width: 45px; height: 45px; font-size: 22px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); flex-shrink: 0; }
-    .input-wrapper { flex: 1; display: flex; background: var(--glass-bg); border: 1px solid var(--glass-border); border-radius: 25px; padding: 5px 15px; align-items: flex-end; min-height: 45px; }
-    .input-wrapper textarea { flex: 1; border: none; font-size: 16px; outline: none; padding: 10px 0; background: transparent; resize: none; max-height: 100px; font-family: inherit; line-height: 1.4; color: white; }
-    .input-wrapper textarea::placeholder { color: var(--text-muted); }
-    .mic-btn { background: none; border: none; font-size: 24px; color: var(--primary); cursor: pointer; padding: 8px; flex-shrink: 0; filter: drop-shadow(0 0 5px var(--primary-glow)); }
-    .mic-btn.listening { color: #ff4757; animation: pulse 1.5s infinite; }
-    .send-btn { padding: 10px 15px; background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%); color: white; border: none; border-radius: 50%; width: 50px; height: 50px; font-weight: bold; font-size: 20px; cursor: pointer; display: flex; justify-content: center; align-items: center; flex-shrink: 0; box-shadow: 0 4px 15px var(--primary-glow); transition: 0.2s; }
-    .send-btn:active { transform: scale(0.95); }
+/* Language Bar */
+.lang-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 15px;
+    background: #0B1220;
+    border-bottom: 1px solid #29364B;
+    flex-shrink: 0;
+    z-index: 10;
+}
+
+.lang-box {
+    flex: 1;
+    display: flex;
+    justify-content: center;
+}
+
+select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #29364B;
+    border-radius: 10px;
+    font-size: 15px;
+    background: #111A2B;
+    color: #F4F7FF;
+    outline: none;
+    appearance: none;
+    text-align: center;
+    cursor: pointer;
+}
+select:focus { border-color: #22D3EE; box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.2); }
+select option { background: #0B1020; color: #F4F7FF; }
+
+.swap-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: #22D3EE;
+    padding: 0 15px;
+    cursor: pointer;
+    transition: transform 0.3s;
+}
+.swap-btn:active { transform: rotate(180deg) scale(0.9); }
+
+/* Chat Container */
+.chat-container {
+    flex: 1;
+    min-height: 0;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #0B1020;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* Message Bubbles */
+.message {
+    max-width: 85%;
+    padding: 12px 16px;
+    border-radius: 18px;
+    font-size: 16px;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    border: 1px solid transparent;
+}
+
+/* Incoming (Left) */
+.msg-a {
+    align-self: flex-start;
+    background: #202B3E;
+    border-color: #29364B;
+    border-top-left-radius: 4px;
+    color: #F4F7FF;
+}
+
+/* Outgoing (Right) */
+.msg-b {
+    align-self: flex-end;
+    background: #123849;
+    border-color: #00BFA6;
+    border-top-right-radius: 4px;
+    color: #F4F7FF;
+}
+
+/* Original Text */
+.message .original {
+    font-size: 14px;
+    font-style: italic;
+    color: #9AA8C2;
+    padding-bottom: 6px;
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    direction: auto; /* Respects Urdu/Arabic RTL and English LTR */
+}
+
+/* Translated Text */
+.message .translated {
+    font-size: 18px;
+    font-weight: 500;
+    color: #F4F7FF;
+    direction: auto;
+}
+
+/* Message Meta (Time/Checkmarks) */
+.msg-meta {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    color: #9AA8C2;
+    margin-top: 6px;
+}
+.msg-b .msg-meta { color: rgba(255,255,255,0.6); }
+.checkmark { font-size: 14px; color: #9AA8C2; }
+.checkmark.read { color: #22D3EE; }
+
+/* Composer (Bottom Bar) */
+.bottom-bar {
+    display: flex;
+    background: #0B1220;
+    padding: 12px 15px;
+    gap: 10px;
+    align-items: flex-end;
+    border-top: 1px solid #29364B;
+    flex-shrink: 0;
+    z-index: 10;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+}
+
+.input-wrapper {
+    flex: 1;
+    display: flex;
+    background: #111A2B;
+    border: 1px solid #29364B;
+    border-radius: 24px;
+    padding: 4px 15px;
+    align-items: flex-end;
+    min-height: 48px;
+    transition: 0.3s;
+}
+.input-wrapper:focus-within {
+    border-color: #22D3EE;
+    box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.1);
+}
+
+.input-wrapper textarea {
+    flex: 1;
+    border: none;
+    font-size: 16px;
+    outline: none;
+    padding: 12px 0;
+    background: transparent;
+    resize: none;
+    max-height: 100px;
+    color: #F4F7FF;
+    font-family: inherit;
+    line-height: 1.4;
+}
+.input-wrapper textarea::placeholder { color: #9AA8C2; }
+
+.mic-btn {
+    background: none; border: none;
+    font-size: 22px; color: #22D3EE;
+    cursor: pointer; padding: 10px;
+    transition: 0.2s;
+}
+.mic-btn.listening { color: #F87171; animation: pulse 1.5s infinite; }
+
+.send-btn {
+    background: #00BFA6;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 48px; height: 48px;
+    font-size: 20px;
+    display: flex; justify-content: center; align-items: center;
+    cursor: pointer;
+    transition: 0.2s;
+    flex-shrink: 0;
+}
+.send-btn:active { transform: scale(0.9); background: #22D3EE; }
     
     /* Call Screen */
     #callScreen { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dark); z-index: 999; flex-direction: column; justify-content: center; align-items: center; color: white; }
@@ -232,40 +416,44 @@
                 </div>
             </div>
 
-         <div class="lang-bar">
-    <select id="langA">
-        <option value="en-US">English</option>
-        <option value="ur-PK">Urdu</option>
-        <option value="ar-SA">Arabic</option>
-        <option value="es-ES">Spanish</option>
-        <option value="fr-FR">French</option>
-        <option value="zh-CN">Chinese</option>
-        <option value="ja-JP">Japanese</option>
-        <option value="hi-IN">Hindi</option>
-        <option value="bn-IN">Bengali</option>
-        <option value="ru-RU">Russian</option>
-        <option value="pt-BR">Portuguese</option>
-        <option value="de-DE">German</option>
-        <option value="id-ID">Indonesian</option>
-        <option value="tr-TR">Turkish</option>
-    </select>
-    <span>⇄</span>
-    <select id="langB">
-        <option value="ur-PK">Urdu</option>
-        <option value="en-US">English</option>
-        <option value="ar-SA">Arabic</option>
-        <option value="es-ES">Spanish</option>
-        <option value="fr-FR">French</option>
-        <option value="zh-CN">Chinese</option>
-        <option value="ja-JP">Japanese</option>
-        <option value="hi-IN">Hindi</option>
-        <option value="bn-IN">Bengali</option>
-        <option value="ru-RU">Russian</option>
-        <option value="pt-BR">Portuguese</option>
-        <option value="de-DE">German</option>
-        <option value="id-ID">Indonesian</option>
-        <option value="tr-TR">Turkish</option>
-    </select>
+        <div class="lang-bar">
+    <div class="lang-box">
+        <select id="langA">
+            <option value="en-US">English</option>
+            <option value="ur-PK">Urdu</option>
+            <option value="ar-SA">Arabic</option>
+            <option value="es-ES">Spanish</option>
+            <option value="fr-FR">French</option>
+            <option value="zh-CN">Chinese</option>
+            <option value="ja-JP">Japanese</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="bn-IN">Bengali</option>
+            <option value="ru-RU">Russian</option>
+            <option value="pt-BR">Portuguese</option>
+            <option value="de-DE">German</option>
+            <option value="id-ID">Indonesian</option>
+            <option value="tr-TR">Turkish</option>
+        </select>
+    </div>
+    <button class="swap-btn" onclick="swapLanguages()">⇄</button>
+    <div class="lang-box">
+        <select id="langB">
+            <option value="ur-PK">Urdu</option>
+            <option value="en-US">English</option>
+            <option value="ar-SA">Arabic</option>
+            <option value="es-ES">Spanish</option>
+            <option value="fr-FR">French</option>
+            <option value="zh-CN">Chinese</option>
+            <option value="ja-JP">Japanese</option>
+            <option value="hi-IN">Hindi</option>
+            <option value="bn-IN">Bengali</option>
+            <option value="ru-RU">Russian</option>
+            <option value="pt-BR">Portuguese</option>
+            <option value="de-DE">German</option>
+            <option value="id-ID">Indonesian</option>
+            <option value="tr-TR">Turkish</option>
+        </select>
+    </div>
 </div>
 
             <div class="chat-container" id="chatContainer"></div>
@@ -297,7 +485,14 @@
         const app = initializeApp(firebaseConfig);
         const db = getFirestore(app);
         const auth = getAuth(app);
-
+// --- DETERMINE USER SIDE ---
+let currentUserSide = 'A'; // Default to A
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        // If the email contains 'test2', they are Person B. Otherwise, Person A.
+        currentUserSide = user.email.includes('test2') ? 'B' : 'A';
+    }
+});
         // AGORA SETUP
         const AGORA_APP_ID = "f12901bdf46f4113b38294f26f518c15"; 
         
@@ -468,7 +663,7 @@ remoteVideoDiv.innerHTML = ""; // Clear the remote video
             translatedText = "Connection failed. Check internet."; 
         }
     }
-    sendMessageToDB('A', transcript, translatedText); 
+   sendMessageToDB(currentUserSide, transcript, translatedText); 
     if (translatedText) speakText(translatedText, langB.value);
 }
     // --- TEXT INPUT AND MICROPHONE LOGIC ---
