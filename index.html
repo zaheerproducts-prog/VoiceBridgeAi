@@ -25,19 +25,29 @@
     .app-container { width: 100%; max-width: 480px; display: flex; flex-direction: column; height: 100vh; background: transparent; position: relative; overflow: hidden; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
     
     /* --- AUTH SCREEN --- */
-    #authScreen { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; height: 100%; background: var(--bg-gradient); z-index: 50; }
-    .auth-logo { font-size: 80px; margin-bottom: 20px; filter: drop-shadow(0 0 15px var(--primary-glow)); animation: float 4s ease-in-out infinite; }
-    @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-15px); } 100% { transform: translateY(0px); } }
-    .auth-title { font-size: 32px; background: linear-gradient(to right, #00d2ff, #3a7bd5); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 30px; font-weight: 900; letter-spacing: 1px; }
-    
-    .auth-input { width: 100%; padding: 16px; margin-bottom: 15px; border: 1px solid var(--glass-border); border-radius: 12px; font-size: 16px; outline: none; transition: 0.3s; background: var(--glass-bg); color: white; backdrop-filter: blur(10px); }
-    .auth-input:focus { border-color: var(--primary); background: rgba(255, 255, 255, 0.1); box-shadow: 0 0 15px var(--primary-glow); }
-    .auth-input::placeholder { color: var(--text-muted); }
-    
-    .auth-btn { width: 100%; padding: 16px; background: linear-gradient(135deg, #00d2ff 0%, #3a7bd5 100%); color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 10px; transition: 0.3s; box-shadow: 0 4px 15px var(--primary-glow); }
-    .auth-btn:active { transform: scale(0.98); box-shadow: 0 2px 10px var(--primary-glow); }
-    .auth-switch { margin-top: 20px; color: var(--primary); cursor: pointer; font-size: 14px; font-weight: 600; }
-    .error-msg { color: #ff4757; font-size: 14px; margin-bottom: 10px; display: none; background: rgba(255, 71, 87, 0.1); border: 1px solid rgba(255, 71, 87, 0.3); padding: 12px; border-radius: 8px; width: 100%; text-align: center; }
+#authScreen { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; height: 100%; background: #0B1020; z-index: 50; overflow-y: auto; }
+
+.auth-header { text-align: center; margin-bottom: 40px; }
+.auth-logo { font-size: 60px; margin-bottom: 15px; filter: drop-shadow(0 0 15px rgba(34, 211, 238, 0.4)); }
+.auth-title { font-size: 28px; font-weight: 800; letter-spacing: 1px; background: linear-gradient(to right, #22D3EE, #00BFA6); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; }
+.auth-subtitle { font-size: 15px; color: #9AA8C2; }
+
+.auth-form { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 20px; }
+
+.input-group { display: flex; flex-direction: column; gap: 8px; }
+.input-group label { font-size: 14px; font-weight: 600; color: #F4F7FF; margin-left: 4px; }
+
+.auth-input { width: 100%; padding: 16px; border: 1px solid #29364B; border-radius: 12px; font-size: 16px; outline: none; transition: 0.3s; background: #151D30; color: #F4F7FF; }
+.auth-input:focus { border-color: #22D3EE; background: #202B3E; box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15); }
+.auth-input::placeholder { color: #9AA8C2; }
+
+.auth-btn { width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: 600; cursor: pointer; margin-top: 10px; transition: 0.3s; box-shadow: 0 4px 15px rgba(0, 191, 166, 0.3); }
+.auth-btn:active { transform: scale(0.98); background: #22D3EE; box-shadow: 0 2px 10px rgba(34, 211, 238, 0.3); }
+
+.auth-switch { text-align: center; margin-top: 15px; color: #22D3EE; cursor: pointer; font-size: 14px; font-weight: 500; }
+.auth-switch:hover { text-decoration: underline; }
+
+.error-msg { color: #F87171; font-size: 14px; display: none; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); padding: 12px; border-radius: 8px; width: 100%; text-align: center; font-weight: 500; }
 
     /* --- MAIN APP HEADER --- */
     #mainApp { display: none; flex-direction: column; height: 100vh; position: relative; background: var(--bg-gradient); }
@@ -332,51 +342,32 @@ select option { background: #0B1020; color: #F4F7FF; }
             </div>
         </div>
 
-        <!-- AUTH SCREEN -->
-        <div id="authScreen">
-            <div class="auth-logo" style="display: flex; justify-content: center; margin-bottom: 20px; filter: drop-shadow(0 0 15px rgba(0, 210, 255, 0.4));">
-    <svg width="140" height="120" viewBox="0 0 140 120" xmlns="http://www.w3.org/2000/svg">
-        <!-- Left Face (Person A) -->
-        <circle cx="30" cy="60" r="15" fill="rgba(58, 123, 213, 0.2)" stroke="#3a7bd5" stroke-width="2"/>
-        <circle cx="25" cy="55" r="2" fill="#00d2ff"/>
-        <circle cx="35" cy="55" r="2" fill="#00d2ff"/>
-        <path d="M 25 65 Q 30 70 35 65" stroke="#00d2ff" stroke-width="2" fill="none" stroke-linecap="round"/>
+       <!-- AUTH SCREEN -->
+<div id="authScreen">
+    <div class="auth-header">
+        <div class="auth-logo">🌍</div>
+        <h1 class="auth-title">VoiceBridge AI</h1>
+        <p class="auth-subtitle">Connect across languages.</p>
+    </div>
+
+    <div class="auth-form">
+        <div id="authError" class="error-msg"></div>
         
-        <!-- Right Face (Person B) -->
-        <circle cx="110" cy="60" r="15" fill="rgba(0, 210, 255, 0.2)" stroke="#00d2ff" stroke-width="2"/>
-        <circle cx="105" cy="55" r="2" fill="#3a7bd5"/>
-        <circle cx="115" cy="55" r="2" fill="#3a7bd5"/>
-        <path d="M 105 65 Q 110 70 115 65" stroke="#3a7bd5" stroke-width="2" fill="none" stroke-linecap="round"/>
-
-        <!-- Sound Waves Left -->
-        <path d="M 50 60 Q 55 50 55 60 Q 55 70 50 60" stroke="#00d2ff" stroke-width="2" fill="none" opacity="0.6"/>
-        <path d="M 58 60 Q 63 45 63 60 Q 63 75 58 60" stroke="#00d2ff" stroke-width="2" fill="none" opacity="0.4"/>
-
-        <!-- Sound Waves Right -->
-        <path d="M 90 60 Q 85 50 85 60 Q 85 70 90 60" stroke="#3a7bd5" stroke-width="2" fill="none" opacity="0.6"/>
-        <path d="M 82 60 Q 77 45 77 60 Q 77 75 82 60" stroke="#3a7bd5" stroke-width="2" fill="none" opacity="0.4"/>
-
-        <!-- Center Microphone -->
-        <rect x="60" y="45" width="20" height="35" rx="10" fill="url(#grad1)" filter="drop-shadow(0 0 8px #00d2ff)"/>
-        <line x1="65" y1="55" x2="75" y2="55" stroke="#0a0f1c" stroke-width="2" stroke-linecap="round"/>
-        <line x1="65" y1="65" x2="75" y2="65" stroke="#0a0f1c" stroke-width="2" stroke-linecap="round"/>
-        <line x1="70" y1="80" x2="70" y2="90" stroke="#00d2ff" stroke-width="4" stroke-linecap="round"/>
-        
-        <defs>
-            <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" style="stop-color:#00d2ff;stop-opacity:1" />
-                <stop offset="100%" style="stop-color:#3a7bd5;stop-opacity:1" />
-            </linearGradient>
-        </defs>
-    </svg>
-</div>
-            <div class="auth-title">VoiceBridge AI</div>
-            <div id="authError" class="error-msg"></div>
-            <input type="email" id="emailInput" class="auth-input" placeholder="Email Address">
-            <input type="password" id="passwordInput" class="auth-input" placeholder="Password">
-            <button id="authBtn" class="auth-btn">Login</button>
-            <div id="switchAuth" class="auth-switch">Don't have an account? Sign Up</div>
+        <div class="input-group">
+            <label>Email Address</label>
+            <input type="email" id="emailInput" class="auth-input" placeholder="name@example.com">
         </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" id="passwordInput" class="auth-input" placeholder="••••••••">
+        </div>
+
+        <button id="authBtn" class="auth-btn">Login</button>
+        
+        <div id="switchAuth" class="auth-switch">Don't have an account? Sign Up</div>
+    </div>
+</div>
 
         <!-- MAIN APP -->
         <!-- MAIN APP -->
