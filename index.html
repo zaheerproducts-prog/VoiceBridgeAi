@@ -25,7 +25,7 @@
     .app-container { width: 100%; max-width: 480px; display: flex; flex-direction: column; height: 100vh; background: transparent; position: relative; overflow: hidden; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
     
     /* --- AUTH SCREEN --- */
-#authScreen { display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; height: 100%; background: #0B1020; z-index: 50; overflow-y: auto; }
+#authScreen { display: none; flex-direction: column; justify-content: center; align-items: center; padding: 30px; height: 100dvh; background: #0B1020; z-index: 50; overflow-y: auto; }
 
 .auth-header { text-align: center; margin-bottom: 40px; }
 .auth-logo { font-size: 60px; margin-bottom: 15px; filter: drop-shadow(0 0 15px rgba(34, 211, 238, 0.4)); }
@@ -371,38 +371,8 @@ select option { background: #0B1020; color: #F4F7FF; }
 
         
         <!-- MAIN APP -->
-<div id="mainApp" style="display: flex; flex-direction: column; height: 100vh; overflow: hidden;"></div>
-<!-- NEW TRANSLATION SCREEN -->
-<div id="newTranslationScreen" style="display: none; flex-direction: column; height: 100%; background: #0B1020; padding: 20px; z-index: 100;">
-    <div style="display: flex; align-items: center; margin-bottom: 30px;">
-        <span onclick="closeNewTranslation()" style="font-size: 24px; color: #22D3EE; cursor: pointer; margin-right: 15px;">←</span>
-        <h2 style="color: #F4F7FF; font-size: 20px;">New Translation</h2>
-    </div>
-    <p style="color: #9AA8C2; margin-bottom: 20px;">Select languages to begin your conversation.</p>
-    
-    <!-- Language Selection -->
-    <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px;">
-        <div>
-            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">My Language</label>
-            <select id="newLangA" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
-                <option value="en-US">English</option>
-                <option value="ur-PK">Urdu</option>
-                <option value="ar-SA">Arabic</option>
-            </select>
-        </div>
-        <div>
-            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Other Person's Language</label>
-            <select id="newLangB" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
-                <option value="ur-PK">Urdu</option>
-                <option value="en-US">English</option>
-                <option value="ar-SA">Arabic</option>
-            </select>
-        </div>
-    </div>
-
-    <button onclick="startNewChat()" style="width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer;">Start Translation</button>
-</div>    
-<!-- Header -->
+<div id="mainApp" style="display: none; flex-direction: column; height: 100dvh; overflow: hidden;">
+    <!-- Header -->
     <div class="main-header">
         <div style="display: flex; align-items: center; gap: 10px;">
             <span style="font-size: 24px;">🌍</span>
@@ -413,6 +383,7 @@ select option { background: #0B1020; color: #F4F7FF; }
         </div>
     </div>
     
+    <!-- Scrollable Content Area -->
     <div id="homeContainer" style="display: flex; flex-direction: column; flex: 1; overflow-y: auto;">
         <!-- Welcome Section -->
         <div class="welcome-section">
@@ -420,13 +391,13 @@ select option { background: #0B1020; color: #F4F7FF; }
             <p>Connect across languages</p>
         </div>
 
-        <!-- New Translation Button (Fake for now, UI only) -->
-        <button class="new-translation-btn" onclick="openChat()">
+        <!-- New Translation Button -->
+        <button class="new-translation-btn" onclick="openNewTranslation()">
             <span>+</span> New Translation
         </button>
 
         <!-- Recent Conversations List -->
-        <div id="chatsTab" class="screen active" style="padding: 0 15px;">
+        <div id="chatsTab" class="screen active" style="padding: 0 20px 20px 20px;">
             <div class="chat-list-item" onclick="openChat()">
                 <div class="avatar">🌍</div>
                 <div class="item-info">
@@ -664,9 +635,14 @@ remoteVideoDiv.innerHTML = ""; // Clear the remote video
         });
 
         onAuthStateChanged(auth, (user) => {
-            if (user) { authScreen.style.display = 'none'; mainApp.style.display = 'flex'; } 
-            else { authScreen.style.display = 'flex'; mainApp.style.display = 'none'; }
-        });
+    if (user) { 
+        authScreen.style.display = 'none'; 
+        mainApp.style.display = 'flex'; 
+    } else { 
+        authScreen.style.display = 'flex'; 
+        mainApp.style.display = 'none'; 
+    }
+});
 
         window.logout = () => signOut(auth);
         // --- LANGUAGE SWAP FUNCTION ---
