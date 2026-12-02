@@ -316,13 +316,13 @@ select option { background: #0B1020; color: #F4F7FF; }
 .send-btn:active { transform: scale(0.9); background: #22D3EE; }
     
     /* Call Screen */
-    #callScreen { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-dark); z-index: 999; flex-direction: column; justify-content: center; align-items: center; color: white; }
-    .call-container { width: 100%; height: 100%; position: relative; }
-    #remoteVideo { width: 100%; height: 100%; object-fit: cover; background: black; }
-    #localVideo { position: absolute; bottom: 120px; right: 20px; width: 110px; height: 160px; border-radius: 12px; border: 2px solid var(--primary); object-fit: cover; background: #333; z-index: 10; box-shadow: 0 5px 20px var(--primary-glow); }
-    .call-controls { position: absolute; bottom: 40px; width: 100%; display: flex; justify-content: center; gap: 40px; }
-    .end-call-btn { background: #ff4757; color: white; border: none; border-radius: 50%; width: 65px; height: 65px; font-size: 28px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 20px rgba(255,71,87,0.6); transition: 0.2s; z-index: 9999; }
-    .end-call-btn:active { transform: scale(0.9); }
+    #callScreen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; flex-direction: column; }
+.call-container { width: 100%; height: 100%; position: relative; display: flex; justify-content: center; align-items: center; }
+#remoteVideo { width: 100%; height: 100%; object-fit: cover; background: black; }
+#localVideo { position: absolute; bottom: 120px; right: 20px; width: 110px; height: 160px; border-radius: 12px; border: 2px solid #22D3EE; object-fit: cover; background: #333; z-index: 10; box-shadow: 0 5px 20px rgba(34, 211, 238, 0.4); }
+.call-controls { position: absolute; bottom: 40px; width: 100%; display: flex; justify-content: center; gap: 40px; z-index: 20; }
+.end-call-btn { background: #F87171; color: white; border: none; border-radius: 50%; width: 65px; height: 65px; font-size: 28px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 20px rgba(248, 113, 113, 0.6); }
+.end-call-btn:active { transform: scale(0.9); }
 
     @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0.7); } 70% { box-shadow: 0 0 0 15px rgba(255, 71, 87, 0); } 100% { box-shadow: 0 0 0 0 rgba(255, 71, 87, 0); } }
 </style>
@@ -424,7 +424,36 @@ select option { background: #0B1020; color: #F4F7FF; }
         </div>
     </div>
 </div>
-        <!-- CHAT SCREEN -->
+      <!-- NEW TRANSLATION SCREEN -->
+<div id="newTranslationScreen" style="display: none; flex-direction: column; height: 100dvh; background: #0B1020; padding: 20px; z-index: 100;">
+    <div style="display: flex; align-items: center; margin-bottom: 30px;">
+        <span onclick="closeNewTranslation()" style="font-size: 24px; color: #22D3EE; cursor: pointer; margin-right: 15px;">←</span>
+        <h2 style="color: #F4F7FF; font-size: 20px;">New Translation</h2>
+    </div>
+    <p style="color: #9AA8C2; margin-bottom: 20px;">Select languages to begin your conversation.</p>
+    
+    <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px;">
+        <div>
+            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">My Language</label>
+            <select id="newLangA" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
+                <option value="en-US">English</option>
+                <option value="ur-PK">Urdu</option>
+                <option value="ar-SA">Arabic</option>
+            </select>
+        </div>
+        <div>
+            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Other Person's Language</label>
+            <select id="newLangB" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
+                <option value="ur-PK">Urdu</option>
+                <option value="en-US">English</option>
+                <option value="ar-SA">Arabic</option>
+            </select>
+        </div>
+    </div>
+
+    <button onclick="startNewChat()" style="width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer;">Start Translation</button>
+</div>  
+<!-- CHAT SCREEN -->
         <div id="chatScreen">
             <div class="chat-header">
                 <div class="chat-header-left">
