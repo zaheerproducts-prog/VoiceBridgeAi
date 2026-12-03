@@ -50,7 +50,7 @@
 .error-msg { color: #F87171; font-size: 14px; display: none; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); padding: 12px; border-radius: 8px; width: 100%; text-align: center; font-weight: 500; }
 
     /* --- MAIN APP HEADER --- */
-    #mainApp { display: none; flex-direction: column; height: 100%; width: 100%; position: relative; background: var(--bg-gradient); overflow: hidden; }
+    #mainApp { display: none; flex-direction: column; flex: 1; height: 100%; position: relative; background: var(--bg-gradient); overflow: hidden; }
    /* --- DASHBOARD HEADER --- */
 .main-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 20px; background: #0B1220; border-bottom: 1px solid #29364B; z-index: 10; }
 .main-header h1 { font-size: 20px; font-weight: 700; color: #F4F7FF; letter-spacing: 0.5px; margin-left: 5px; }
@@ -705,15 +705,24 @@ window.swapLanguages = function() {
     b.value = temp;
 };
 window.openChat = () => { 
-    homeContainer.style.display = 'none'; 
+    document.getElementById('homeContainer').style.display = 'none'; 
     document.getElementById('mainNav').style.display = 'none'; 
     chatScreen.style.display = 'flex'; 
-    // Force scroll to bottom immediately when opening chat
+    
+    // Scroll to bottom immediately
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+    
+    // Scroll again after a slight delay to ensure it works
     setTimeout(() => {
         chatContainer.scrollTop = chatContainer.scrollHeight;
-    }, 500); 
+    }, 300); 
+};
+        window.goHome = () => { 
+    chatScreen.style.display = 'none'; 
+    document.getElementById('mainApp').style.display = 'flex'; 
+    document.getElementById('homeContainer').style.display = 'flex'; // Ensure this is visible
+    document.getElementById('mainNav').style.display = 'flex'; // Ensure bottom nav is visible
 }
-        window.goHome = () => { homeContainer.style.display = 'flex'; document.getElementById('mainNav').style.display = 'flex'; chatScreen.style.display = 'none'; }
         window.switchTab = (t) => alert("Tab feature coming next!");
 
         function speakText(text, langCode) {
@@ -726,6 +735,10 @@ window.openChat = () => {
             msgDiv.innerHTML = `${data.original?`<div class="original">${data.original}</div>`:''}${data.translated?`<div class="translated">${data.translated}</div>`:''}<div class="msg-meta"><span>${data.time}</span><span class="checkmark read">✓✓</span></div>`;
             chatContainer.appendChild(msgDiv); chatContainer.scrollTop = chatContainer.scrollHeight;
             document.getElementById('lastMessagePreview').innerText = data.translated || data.original; document.getElementById('lastMessageTime').innerText = data.time;
+        // Force scroll to bottom every time a message is added
+setTimeout(() => {
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+}, 100);
         }
 
         const messagesRef = collection(db, "messages");
