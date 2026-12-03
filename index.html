@@ -50,7 +50,7 @@
 .error-msg { color: #F87171; font-size: 14px; display: none; background: rgba(248, 113, 113, 0.1); border: 1px solid rgba(248, 113, 113, 0.3); padding: 12px; border-radius: 8px; width: 100%; text-align: center; font-weight: 500; }
 
     /* --- MAIN APP HEADER --- */
-    #mainApp { display: none; flex-direction: column; height: 100vh; position: relative; background: var(--bg-gradient); }
+    #mainApp { display: none; flex-direction: column; height: 100dvh; position: relative; background: var(--bg-gradient); overflow: hidden; }
    /* --- DASHBOARD HEADER --- */
 .main-header { display: flex; justify-content: space-between; align-items: center; padding: 20px 20px; background: #0B1220; border-bottom: 1px solid #29364B; z-index: 10; }
 .main-header h1 { font-size: 20px; font-weight: 700; color: #F4F7FF; letter-spacing: 0.5px; margin-left: 5px; }
@@ -436,18 +436,40 @@ select option { background: #0B1020; color: #F4F7FF; }
         <div>
             <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">My Language</label>
             <select id="newLangA" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
-                <option value="en-US">English</option>
-                <option value="ur-PK">Urdu</option>
-                <option value="ar-SA">Arabic</option>
-            </select>
+    <option value="en-US">English</option>
+    <option value="ur-PK">Urdu</option>
+    <option value="ar-SA">Arabic</option>
+    <option value="es-ES">Spanish</option>
+    <option value="fr-FR">French</option>
+    <option value="zh-CN">Chinese</option>
+    <option value="ja-JP">Japanese</option>
+    <option value="hi-IN">Hindi</option>
+    <option value="bn-IN">Bengali</option>
+    <option value="ru-RU">Russian</option>
+    <option value="pt-BR">Portuguese</option>
+    <option value="de-DE">German</option>
+    <option value="id-ID">Indonesian</option>
+    <option value="tr-TR">Turkish</option>
+</select>
         </div>
         <div>
             <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Other Person's Language</label>
             <select id="newLangB" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
-                <option value="ur-PK">Urdu</option>
-                <option value="en-US">English</option>
-                <option value="ar-SA">Arabic</option>
-            </select>
+    <option value="en-US">Urdu</option>
+    <option value="ur-PK">English</option>
+    <option value="ar-SA">Arabic</option>
+    <option value="es-ES">Spanish</option>
+    <option value="fr-FR">French</option>
+    <option value="zh-CN">Chinese</option>
+    <option value="ja-JP">Japanese</option>
+    <option value="hi-IN">Hindi</option>
+    <option value="bn-IN">Bengali</option>
+    <option value="ru-RU">Russian</option>
+    <option value="pt-BR">Portuguese</option>
+    <option value="de-DE">German</option>
+    <option value="id-ID">Indonesian</option>
+    <option value="tr-TR">Turkish</option>
+</select>
         </div>
     </div>
 
@@ -700,8 +722,13 @@ window.swapLanguages = function() {
 
         const messagesRef = collection(db, "messages");
         onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
-            chatContainer.innerHTML = ''; snapshot.forEach((doc) => renderMessage(doc.data()));
-        });
+    chatContainer.innerHTML = ''; 
+    snapshot.forEach((doc) => renderMessage(doc.data()));
+    // Force scroll to bottom after messages load
+    setTimeout(() => {
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }, 100);
+});
 
         async function sendMessageToDB(sender, original, translated) {
             await addDoc(messagesRef, { sender, original, translated, time: getCurrentTime(), timestamp: Date.now() });
