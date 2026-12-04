@@ -379,7 +379,9 @@ select option { background: #0B1020; color: #F4F7FF; }
             <h1>VoiceBridge AI</h1>
         </div>
         <div class="header-icons">
-            <span onclick="logout()" title="Logout">🚪</span>
+            <span onclick="logout()" style="font-size: 14px; color: #9AA8C2; display: flex; align-items: center; gap: 5px; cursor: pointer;">
+    Sign Out 🚪
+</span>
         </div>
     </div>
     
@@ -410,6 +412,17 @@ select option { background: #0B1020; color: #F4F7FF; }
                 </div>
             </div>
         </div>
+        <!-- Bottom Navigation (Footer) -->
+<div class="bottom-nav" id="mainNav" style="display: flex;">
+    <div class="nav-item active" onclick="switchTab('chats')">
+        <div class="nav-icon">💬</div>
+        <div class="nav-text">Chats</div>
+    </div>
+    <div class="nav-item" onclick="switchTab('calls')">
+        <div class="nav-icon">📞</div>
+        <div class="nav-text">Calls</div>
+    </div>
+</div>
     </div>
 
     <!-- Bottom Navigation -->
