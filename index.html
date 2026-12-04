@@ -80,8 +80,28 @@
 .item-lang-pair { font-size: 12px; color: #22D3EE; font-weight: 500; margin-top: 2px; }
 
 /* --- BOTTOM NAVIGATION --- */
-.bottom-nav { display: flex; background: #0B1220; border-top: 1px solid #29364B; padding-bottom: max(10px, env(safe-area-inset-bottom)); }
-.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 12px 0; color: #9AA8C2; cursor: pointer; transition: 0.2s; }
+/* --- BOTTOM NAVIGATION --- */
+.bottom-nav { 
+    display: flex; 
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: #0B1220; 
+    border-top: 1px solid #29364B; 
+    padding-bottom: max(10px, env(safe-area-inset-bottom)); 
+    z-index: 999; 
+}
+.nav-item { 
+    flex: 1; 
+    display: flex; 
+    flex-direction: column; 
+    align-items: center; 
+    padding: 12px 0; 
+    color: #9AA8C2; 
+    cursor: pointer; 
+    transition: 0.2s; 
+}
 .nav-item.active { color: #22D3EE; }
 .nav-icon { font-size: 22px; margin-bottom: 4px; }
 .nav-text { font-size: 12px; font-weight: 500; }
@@ -386,7 +406,7 @@ select option { background: #0B1020; color: #F4F7FF; }
     </div>
     
     <!-- Scrollable Content Area -->
-    <div id="homeContainer" style="display: flex; flex-direction: column; flex: 1; overflow-y: auto;">
+    <div id="homeContainer" style="display: flex; flex-direction: column; flex: 1; overflow-y: auto; padding-bottom: 80px;">
         <!-- Welcome Section -->
         <div class="welcome-section">
             <h2>Your Conversations</h2>
