@@ -389,7 +389,59 @@ select option { background: #0B1020; color: #F4F7FF; }
     </div>
 </div>
 
-        
+      <!-- NEW TRANSLATION SCREEN -->
+<div id="newTranslationScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; padding: 20px; z-index: 9999;">
+    <div style="display: flex; align-items: center; margin-bottom: 30px;">
+        <span onclick="closeNewTranslation()" style="font-size: 24px; color: #22D3EE; cursor: pointer; margin-right: 15px;">←</span>
+        <h2 style="color: #F4F7FF; font-size: 20px;">New Translation</h2>
+    </div>
+    <p style="color: #9AA8C2; margin-bottom: 20px;">Select languages to begin your conversation.</p>
+    
+    <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px;">
+        <div>
+            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">My Language</label>
+            <select id="newLangA" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
+    <option value="en-US">English</option>
+    <option value="ur-PK">Urdu</option>
+    <option value="ar-SA">Arabic</option>
+    <option value="es-ES">Spanish</option>
+    <option value="fr-FR">French</option>
+    <option value="zh-CN">Chinese</option>
+    <option value="ja-JP">Japanese</option>
+    <option value="hi-IN">Hindi</option>
+    <option value="bn-IN">Bengali</option>
+    <option value="ru-RU">Russian</option>
+    <option value="pt-BR">Portuguese</option>
+    <option value="de-DE">German</option>
+    <option value="id-ID">Indonesian</option>
+    <option value="tr-TR">Turkish</option>
+</select>
+        </div>
+        <div>
+            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Other Person's Language</label>
+            <select id="newLangB" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
+    <option value="en-US">Urdu</option>
+    <option value="ur-PK">English</option>
+    <option value="ar-SA">Arabic</option>
+    <option value="es-ES">Spanish</option>
+    <option value="fr-FR">French</option>
+    <option value="zh-CN">Chinese</option>
+    <option value="ja-JP">Japanese</option>
+    <option value="hi-IN">Hindi</option>
+    <option value="bn-IN">Bengali</option>
+    <option value="ru-RU">Russian</option>
+    <option value="pt-BR">Portuguese</option>
+    <option value="de-DE">German</option>
+    <option value="id-ID">Indonesian</option>
+    <option value="tr-TR">Turkish</option>
+</select>
+        </div>
+    </div>
+
+    <button onclick="startNewChat()" style="width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer;">Start Translation</button>
+</div>        
+
+
         <!-- MAIN APP -->
 <div id="mainApp" style="display: none; flex-direction: column; height: 100dvh; overflow: hidden;">
     <!-- Header -->
@@ -446,57 +498,7 @@ select option { background: #0B1020; color: #F4F7FF; }
     </div>
 
     
-      <!-- NEW TRANSLATION SCREEN -->
-<div id="newTranslationScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; padding: 20px; z-index: 9999;">
-    <div style="display: flex; align-items: center; margin-bottom: 30px;">
-        <span onclick="closeNewTranslation()" style="font-size: 24px; color: #22D3EE; cursor: pointer; margin-right: 15px;">←</span>
-        <h2 style="color: #F4F7FF; font-size: 20px;">New Translation</h2>
-    </div>
-    <p style="color: #9AA8C2; margin-bottom: 20px;">Select languages to begin your conversation.</p>
-    
-    <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px;">
-        <div>
-            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">My Language</label>
-            <select id="newLangA" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
-    <option value="en-US">English</option>
-    <option value="ur-PK">Urdu</option>
-    <option value="ar-SA">Arabic</option>
-    <option value="es-ES">Spanish</option>
-    <option value="fr-FR">French</option>
-    <option value="zh-CN">Chinese</option>
-    <option value="ja-JP">Japanese</option>
-    <option value="hi-IN">Hindi</option>
-    <option value="bn-IN">Bengali</option>
-    <option value="ru-RU">Russian</option>
-    <option value="pt-BR">Portuguese</option>
-    <option value="de-DE">German</option>
-    <option value="id-ID">Indonesian</option>
-    <option value="tr-TR">Turkish</option>
-</select>
-        </div>
-        <div>
-            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Other Person's Language</label>
-            <select id="newLangB" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
-    <option value="en-US">Urdu</option>
-    <option value="ur-PK">English</option>
-    <option value="ar-SA">Arabic</option>
-    <option value="es-ES">Spanish</option>
-    <option value="fr-FR">French</option>
-    <option value="zh-CN">Chinese</option>
-    <option value="ja-JP">Japanese</option>
-    <option value="hi-IN">Hindi</option>
-    <option value="bn-IN">Bengali</option>
-    <option value="ru-RU">Russian</option>
-    <option value="pt-BR">Portuguese</option>
-    <option value="de-DE">German</option>
-    <option value="id-ID">Indonesian</option>
-    <option value="tr-TR">Turkish</option>
-</select>
-        </div>
-    </div>
-
-    <button onclick="startNewChat()" style="width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer;">Start Translation</button>
-</div>  
+  
 <!-- CHAT SCREEN -->
         <div id="chatScreen">
             <div class="chat-header">
