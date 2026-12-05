@@ -146,6 +146,16 @@
 .chat-header-status { font-size: 12px; color: #00BFA6; font-weight: 500; }
 .chat-header-icons { display: flex; gap: 18px; font-size: 20px; cursor: pointer; color: #9AA8C2; }
 .chat-header-icons span:hover { color: #22D3EE; transition: 0.2s; }
+.menu-item {
+    padding: 12px 20px;
+    color: #F4F7FF;
+    font-size: 15px;
+    cursor: pointer;
+    transition: 0.2s;
+}
+.menu-item:hover, .menu-item:active {
+    background: #202B3E;
+}
 
 /* Language Bar */
 .lang-bar {
@@ -512,10 +522,22 @@ select option { background: #0B1020; color: #F4F7FF; }
                 </div>
                 <div class="chat-header-icons">
                     <!-- The buttons now call the function -->
-                    <span title="Video Call" onclick="joinCall(true)">📹</span>
-                    <span title="Voice Call" onclick="joinCall(false)">📞</span>
-                    <span>⋮</span>
-                </div>
+<div class="chat-header-icons" style="display: flex; gap: 20px; align-items: center; padding-right: 10px;">
+    <span title="Video Call" onclick="joinCall(true)" style="cursor: pointer; font-size: 20px; padding: 5px;">📹</span>
+    <span title="Voice Call" onclick="joinCall(false)" style="cursor: pointer; font-size: 20px; padding: 5px;">📞</span>
+    <span onclick="toggleMenu()" style="cursor: pointer; font-size: 24px; font-weight: bold; padding: 5px;">⋮</span>
+</div>
+
+<!-- Chat Settings Dropdown Menu -->
+<div id="chatMenu" style="display: none; position: absolute; top: 60px; right: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; padding: 10px 0; z-index: 1000; box-shadow: 0 4px 15px rgba(0,0,0,0.5); width: 200px;">
+    <div class="menu-item" onclick="alert('Contact details coming soon!')">View Contact</div>
+    <div class="menu-item" onclick="alert('Search coming soon!')">Search</div>
+    <div class="menu-item" onclick="alert('Media links coming soon!')">Media, links, and docs</div>
+    <div class="menu-item" onclick="alert('Notifications muted!')">Mute Notifications</div>
+    <div class="menu-item" onclick="alert('Disappearing messages coming soon!')">Disappearing Messages</div>
+    <div class="menu-item" onclick="clearChat()">Clear Chat</div>
+    <div class="menu-item" onclick="alert('Group creation coming soon!')">New Group</div>
+</div>
             </div>
 
         <div class="lang-bar">
@@ -865,6 +887,28 @@ window.startNewChat = function() {
     document.getElementById('newTranslationScreen').style.display = 'none';
     document.getElementById('mainApp').style.display = 'none';
     document.getElementById('chatScreen').style.display = 'flex';
+};
+// --- CHAT MENU LOGIC ---
+window.toggleMenu = function() {
+    const menu = document.getElementById('chatMenu');
+    menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+};
+
+// Close menu when clicking outside
+document.addEventListener('click', function(event) {
+    const menu = document.getElementById('chatMenu');
+    const menuBtn = document.querySelector('.chat-header-icons span:last-child');
+    if (menu && menuBtn && !menu.contains(event.target) && !menuBtn.contains(event.target)) {
+        menu.style.display = 'none';
+    }
+});
+
+// Clear Chat Function
+window.clearChat = function() {
+    if (confirm("Are you sure you want to clear the chat history?")) {
+        document.getElementById('chatContainer').innerHTML = '';
+        document.getElementById('chatMenu').style.display = 'none';
+    }
 };
 </script>
 </body>
