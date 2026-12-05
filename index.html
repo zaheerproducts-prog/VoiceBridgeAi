@@ -350,7 +350,13 @@ select option { background: #0B1020; color: #F4F7FF; }
 <body>
 
     <div class="app-container">
-        
+     
+         <!-- NEW TRANSLATION SCREEN -->
+<div id="newTranslationScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; padding: 20px; z-index: 9999;">
+    <div style="display: flex; align-items: center; margin-bottom: 30px;">
+        <span onclick="closeNewTranslation()" style="font-size: 24px; color: #22D3EE; cursor: pointer; margin-right: 15px;">←</span>
+        <h2 style="color: #F4F7FF; font-size: 20px;">New Translation</h2>
+    </div>
         <!-- CALL SCREEN -->
         <div id="callScreen" style="display: none;">
             <div class="video-container">
@@ -446,12 +452,7 @@ select option { background: #0B1020; color: #F4F7FF; }
     </div>
 
     
-      <!-- NEW TRANSLATION SCREEN -->
-<div id="newTranslationScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; padding: 20px; z-index: 9999;"></div>
-    <div style="display: flex; align-items: center; margin-bottom: 30px;">
-        <span onclick="closeNewTranslation()" style="font-size: 24px; color: #22D3EE; cursor: pointer; margin-right: 15px;">←</span>
-        <h2 style="color: #F4F7FF; font-size: 20px;">New Translation</h2>
-    </div>
+     
     <p style="color: #9AA8C2; margin-bottom: 20px;">Select languages to begin your conversation.</p>
     
     <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px;">
