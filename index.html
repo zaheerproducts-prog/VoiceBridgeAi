@@ -512,20 +512,21 @@ select option { background: #0B1020; color: #F4F7FF; }
 <!-- CHAT SCREEN -->
         <div id="chatScreen">
             <div class="chat-header">
-                <div class="chat-header-left">
-                    <span onclick="goHome()">←</span>
-                    <div class="chat-header-avatar">🌍</div>
-                    <div>
-                        <div class="chat-header-name">Global Translator</div>
-                        <div class="chat-header-status">online</div>
-                    </div>
-                </div>
-                <div class="chat-header-icons">
-                    <!-- The buttons now call the function -->
-<div class="chat-header-icons" style="display: flex; gap: 20px; align-items: center; padding-right: 10px;">
-    <span title="Video Call" onclick="joinCall(true)" style="cursor: pointer; font-size: 20px; padding: 5px;">📹</span>
-    <span title="Voice Call" onclick="joinCall(false)" style="cursor: pointer; font-size: 20px; padding: 5px;">📞</span>
-    <span onclick="toggleMenu()" style="cursor: pointer; font-size: 24px; font-weight: bold; padding: 5px;">⋮</span>
+    <div class="chat-header-left">
+        <span onclick="goHome()">←</span>
+        <div class="chat-header-avatar">🌍</div>
+        <div>
+            <div class="chat-header-name">Global Translator</div>
+            <div class="chat-header-status">online</div>
+        </div>
+    </div>
+    
+    <!-- The buttons now call the function -->
+    <div class="chat-header-icons" style="display: flex; gap: 20px; align-items: center; padding-right: 10px;">
+        <span title="Video Call" onclick="joinCall(true)" style="cursor: pointer; font-size: 20px; padding: 5px;">📹</span>
+        <span title="Voice Call" onclick="joinCall(false)" style="cursor: pointer; font-size: 20px; padding: 5px;">📞</span>
+        <span onclick="toggleMenu()" style="cursor: pointer; font-size: 24px; font-weight: bold; padding: 5px;">⋮</span>
+    </div>
 </div>
 
 <!-- Chat Settings Dropdown Menu -->
@@ -538,7 +539,6 @@ select option { background: #0B1020; color: #F4F7FF; }
     <div class="menu-item" onclick="clearChat()">Clear Chat</div>
     <div class="menu-item" onclick="alert('Group creation coming soon!')">New Group</div>
 </div>
-            </div>
 
         <div class="lang-bar">
     <div class="lang-box">
@@ -891,7 +891,18 @@ window.startNewChat = function() {
 // --- CHAT MENU LOGIC ---
 window.toggleMenu = function() {
     const menu = document.getElementById('chatMenu');
-    menu.style.display = menu.style.display === 'none' ? 'block' : 'none';
+    if (menu) {
+        menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+    }
+};
+
+window.clearChat = function() {
+    if (confirm("Are you sure you want to clear the chat history?")) {
+        const container = document.getElementById('chatContainer');
+        if (container) container.innerHTML = '';
+        const menu = document.getElementById('chatMenu');
+        if (menu) menu.style.display = 'none';
+    }
 };
 
 // Close menu when clicking outside
@@ -902,14 +913,6 @@ document.addEventListener('click', function(event) {
         menu.style.display = 'none';
     }
 });
-
-// Clear Chat Function
-window.clearChat = function() {
-    if (confirm("Are you sure you want to clear the chat history?")) {
-        document.getElementById('chatContainer').innerHTML = '';
-        document.getElementById('chatMenu').style.display = 'none';
-    }
-};
 </script>
 </body>
                 </html>
