@@ -349,7 +349,21 @@ select option { background: #0B1020; color: #F4F7FF; }
     #callScreen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; flex-direction: column; }
 .call-container { width: 100%; height: 100%; position: relative; display: flex; justify-content: center; align-items: center; }
 #remoteVideo { width: 100%; height: 100%; object-fit: cover; background: black; }
-#localVideo { position: absolute; bottom: 120px; right: 20px; width: 110px; height: 160px; border-radius: 12px; border: 2px solid #22D3EE; object-fit: cover; background: #333; z-index: 10; box-shadow: 0 5px 20px rgba(34, 211, 238, 0.4); }
+#localVideo { 
+    position: absolute; 
+    bottom: 120px; 
+    right: 20px; 
+    width: 110px; 
+    height: 160px; 
+    border-radius: 12px; 
+    border: 2px solid #22D3EE; 
+    object-fit: cover; 
+    background: #333; 
+    z-index: 10; 
+    box-shadow: 0 5px 20px rgba(34, 211, 238, 0.4); 
+    cursor: pointer; 
+    transition: all 0.3s ease; 
+}
 .call-controls { position: absolute; bottom: 40px; width: 100%; display: flex; justify-content: center; gap: 40px; z-index: 20; }
 .end-call-btn { background: #F87171; color: white; border: none; border-radius: 50%; width: 65px; height: 65px; font-size: 28px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 20px rgba(248, 113, 113, 0.6); }
 .end-call-btn:active { transform: scale(0.9); }
@@ -374,7 +388,7 @@ select option { background: #0B1020; color: #F4F7FF; }
         
         <!-- Video Call UI -->
         <div id="remoteVideo" style="width: 100%; height: 100%; object-fit: cover; background: black;"></div>
-        <div id="localVideo" style="position: absolute; bottom: 120px; right: 20px; width: 110px; height: 160px; border-radius: 12px; border: 2px solid #22D3EE; object-fit: cover; background: #333; z-index: 10; box-shadow: 0 5px 20px rgba(34, 211, 238, 0.4); cursor: pointer;" onclick="this.style.width = this.style.width === '110px' ? '100%' : '110px'; this.style.height = this.style.height === '160px' ? '100%' : '160px'; this.style.bottom = this.style.bottom === '120px' ? '0' : '120px'; this.style.right = this.style.right === '20px' ? '0' : '20px'; this.style.zIndex = this.style.zIndex === '10' ? '999' : '10';"></div>
+        <div id="localVideo" onclick="toggleFullScreenVideo()"></div>
     </div>
     
     <div class="call-controls" style="position: absolute; bottom: 40px; width: 100%; display: flex; justify-content: center; gap: 40px; z-index: 20;">
@@ -532,7 +546,7 @@ select option { background: #0B1020; color: #F4F7FF; }
     </div>
     
     <!-- The buttons now call the function -->
-<div class="chat-header-icons" style="display: flex; gap: 25px; align-items: center; padding-right: 10px; user-select: none; -webkit-user-select: none;">
+<div class="chat-header-icons" style="display: flex; gap: 25px; align-items: center; padding-right: 10px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;">
     <span title="Video Call" onclick="joinCall(true)" style="cursor: pointer; font-size: 20px; padding: 10px;">📹</span>
     <span title="Voice Call" onclick="joinCall(false)" style="cursor: pointer; font-size: 20px; padding: 10px;">📞</span>
     <span onclick="toggleMenu()" style="cursor: pointer; font-size: 24px; font-weight: bold; padding: 10px;">⋮</span>
@@ -968,6 +982,30 @@ window.showToast = function(message) {
         setTimeout(() => toast.remove(), 300);
     }, 2000);
 }; 
+
+// --- FULL SCREEN VIDEO TOGGLE ---
+window.toggleFullScreenVideo = function() {
+    const localVideo = document.getElementById('localVideo');
+    const endCallBtn = document.querySelector('.call-controls');
+    
+    if (localVideo.style.width === '100%') {
+        // Revert to small
+        localVideo.style.width = '110px';
+        localVideo.style.height = '160px';
+        localVideo.style.bottom = '120px';
+        localVideo.style.right = '20px';
+        localVideo.style.zIndex = '10';
+        endCallBtn.style.zIndex = '20'; // Put button back below video
+    } else {
+        // Go full screen
+        localVideo.style.width = '100%';
+        localVideo.style.height = '100%';
+        localVideo.style.bottom = '0';
+        localVideo.style.right = '0';
+        localVideo.style.zIndex = '999'; // Bring video to front
+        endCallBtn.style.zIndex = '1000'; // BUT keep the end call button ON TOP of the video!
+    }
+};
 </script>
 </body>
                 </html>
