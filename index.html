@@ -522,7 +522,7 @@ select option { background: #0B1020; color: #F4F7FF; }
     </div>
     
     <!-- The buttons now call the function -->
-    <div class="chat-header-icons" style="display: flex; gap: 20px; align-items: center; padding-right: 10px;">
+    <div class="chat-header-icons" style="display: flex; gap: 35px; align-items: center; padding-right: 10px;">
         <span title="Video Call" onclick="joinCall(true)" style="cursor: pointer; font-size: 20px; padding: 5px;">📹</span>
         <span title="Voice Call" onclick="joinCall(false)" style="cursor: pointer; font-size: 20px; padding: 5px;">📞</span>
         <span onclick="toggleMenu()" style="cursor: pointer; font-size: 24px; font-weight: bold; padding: 5px;">⋮</span>
@@ -531,13 +531,13 @@ select option { background: #0B1020; color: #F4F7FF; }
 
 <!-- Chat Settings Dropdown Menu -->
 <div id="chatMenu" style="display: none; position: absolute; top: 60px; right: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; padding: 10px 0; z-index: 1000; box-shadow: 0 4px 15px rgba(0,0,0,0.5); width: 200px;">
-    <div class="menu-item" onclick="alert('Contact details coming soon!')">View Contact</div>
-    <div class="menu-item" onclick="alert('Search coming soon!')">Search</div>
-    <div class="menu-item" onclick="alert('Media links coming soon!')">Media, links, and docs</div>
-    <div class="menu-item" onclick="alert('Notifications muted!')">Mute Notifications</div>
-    <div class="menu-item" onclick="alert('Disappearing messages coming soon!')">Disappearing Messages</div>
+    <div class="menu-item" onclick="showToast('Contact details coming soon!')">View Contact</div>
+    <div class="menu-item" onclick="showToast('Search coming soon!')">Search</div>
+    <div class="menu-item" onclick="showToast('Media links coming soon!')">Media, links, and docs</div>
+    <div class="menu-item" onclick="showToast('Notifications muted!')">Mute Notifications</div>
+    <div class="menu-item" onclick="showToast('Disappearing messages coming soon!')">Disappearing Messages</div>
     <div class="menu-item" onclick="clearChat()">Clear Chat</div>
-    <div class="menu-item" onclick="alert('Group creation coming soon!')">New Group</div>
+    <div class="menu-item" onclick="showToast('Group creation coming soon!')">New Group</div>
 </div>
 
         <div class="lang-bar">
@@ -913,6 +913,37 @@ document.addEventListener('click', function(event) {
         menu.style.display = 'none';
     }
 });
+// --- TOAST NOTIFICATION LOGIC ---
+window.showToast = function(message) {
+    // Close the menu
+    const menu = document.getElementById('chatMenu');
+    if (menu) menu.style.display = 'none';
+
+    // Create toast element
+    const toast = document.createElement('div');
+    toast.innerText = message;
+    toast.style.position = 'fixed';
+    toast.style.bottom = '100px';
+    toast.style.left = '50%';
+    toast.style.transform = 'translateX(-50%)';
+    toast.style.background = '#202B3E';
+    toast.style.color = '#F4F7FF';
+    toast.style.padding = '12px 20px';
+    toast.style.borderRadius = '20px';
+    toast.style.border = '1px solid #29364B';
+    toast.style.zIndex = '9999';
+    toast.style.fontSize = '14px';
+    toast.style.boxShadow = '0 4px 15px rgba(0,0,0,0.5)';
+    toast.style.transition = 'opacity 0.3s ease';
+    
+    document.body.appendChild(toast);
+
+    // Remove toast after 2 seconds
+    setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+    }, 2000);
+}; 
 </script>
 </body>
                 </html>
