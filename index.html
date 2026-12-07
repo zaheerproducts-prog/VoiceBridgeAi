@@ -388,7 +388,7 @@ select option { background: #0B1020; color: #F4F7FF; }
         
         <!-- Video Call UI -->
         <div id="remoteVideo" style="width: 100%; height: 100%; object-fit: cover; background: black;"></div>
-        <div id="localVideo" onclick="toggleFullScreenVideo()"></div>
+        <div id="localVideo" onclick="event.preventDefault(); event.stopPropagation(); this.style.width = this.style.width === '110px' ? '100%' : '110px'; this.style.height = this.style.height === '160px' ? '100%' : '160px'; this.style.bottom = this.style.bottom === '120px' ? '0' : '120px'; this.style.right = this.style.right === '20px' ? '0' : '20px'; this.style.zIndex = this.style.zIndex === '10' ? '999' : '10';"></div>
     </div>
     
     <div class="call-controls" style="position: absolute; bottom: 40px; width: 100%; display: flex; justify-content: center; gap: 40px; z-index: 20;">
@@ -917,14 +917,32 @@ window.closeNewTranslation = function() {
 };
 
 window.startNewChat = function() {
+    // 1. Get the selected languages
     const a = document.getElementById('newLangA').value;
     const b = document.getElementById('newLangB').value;
+    
+    // 2. Set them in the chat screen dropdowns
     document.getElementById('langA').value = a;
     document.getElementById('langB').value = b;
     
+    // 3. Hide the New Translation screen
     document.getElementById('newTranslationScreen').style.display = 'none';
-    document.getElementById('mainApp').style.display = 'none';
+    
+    // 4. Show the Main App wrapper first
+    document.getElementById('mainApp').style.display = 'flex';
+    
+    // 5. Hide the Dashboard Home
+    document.getElementById('homeContainer').style.display = 'none';
+    document.getElementById('mainNav').style.display = 'none';
+    
+    // 6. Show the Chat Screen
     document.getElementById('chatScreen').style.display = 'flex';
+    
+    // 7. Scroll chat to bottom
+    setTimeout(() => {
+        const chatContainer = document.getElementById('chatContainer');
+        chatContainer.scrollTop = chatContainer.scrollHeight;
+    }, 300);
 };
 // --- CHAT MENU LOGIC ---
 window.toggleMenu = function() {
