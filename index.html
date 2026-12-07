@@ -825,27 +825,28 @@ setTimeout(() => {
 }, 100);
         }
 
-        const messagesRef = collection(db, "messages");
+const messagesRef = collection(db, "messages");
 
-// Listen for real-time updates
-onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
-    // Only clear the container if we actually have new data
-    if (!snapshot.empty) {
-        chatContainer.innerHTML = ''; 
-        snapshot.forEach((doc) => renderMessage(doc.data()));
-        
-        // Force scroll to bottom
-        setTimeout(() => {
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-        }, 100);
-    } else {
-        // If the database is empty, show a welcome message
-        chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">No messages yet. Start translating!</div>';
-    }
-}, (error) => {
-    console.error("Firebase Error: ", error);
-    chatContainer.innerHTML = '<div style="text-align: center; color: #F87171; margin-top: 50px;">Network error. Please refresh.</div>';
-});
+// Only load messages when the user opens the chat
+function loadChatMessages() {
+    onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
+        if (!snapshot.empty) {
+            chatContainer.innerHTML = ''; 
+            snapshot.forEach((doc) => renderMessage(doc.data()));
+            
+            // Force scroll to bottom
+            setTimeout(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 100);
+        } else {
+            // If the database is empty, show a welcome message
+            chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">No messages yet. Start translating!</div>';
+        }
+    }, (error) => {
+        console.error("Firebase Error: ", error);
+        chatContainer.innerHTML = '<div style="text-align: center; color: #F87171; margin-top: 50px;">Network error. Please wait a minute and refresh.</div>';
+    });
+}
 
         async function sendMessageToDB(sender, original, translated) {
             await addDoc(messagesRef, { sender, original, translated, time: getCurrentTime(), timestamp: Date.now() });
