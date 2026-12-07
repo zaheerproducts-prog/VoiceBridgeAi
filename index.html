@@ -826,13 +826,25 @@ setTimeout(() => {
         }
 
         const messagesRef = collection(db, "messages");
-        onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
-    chatContainer.innerHTML = ''; 
-    snapshot.forEach((doc) => renderMessage(doc.data()));
-    // Force scroll to bottom after messages load
-    setTimeout(() => {
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-    }, 100);
+
+// Listen for real-time updates
+onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
+    // Only clear the container if we actually have new data
+    if (!snapshot.empty) {
+        chatContainer.innerHTML = ''; 
+        snapshot.forEach((doc) => renderMessage(doc.data()));
+        
+        // Force scroll to bottom
+        setTimeout(() => {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }, 100);
+    } else {
+        // If the database is empty, show a welcome message
+        chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">No messages yet. Start translating!</div>';
+    }
+}, (error) => {
+    console.error("Firebase Error: ", error);
+    chatContainer.innerHTML = '<div style="text-align: center; color: #F87171; margin-top: 50px;">Network error. Please refresh.</div>';
 });
 
         async function sendMessageToDB(sender, original, translated) {
