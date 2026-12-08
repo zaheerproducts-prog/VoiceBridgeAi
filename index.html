@@ -815,23 +815,36 @@ window.openChat = () => {
         }
         function getCurrentTime() { const n = new Date(); return n.getHours() + ":" + n.getMinutes().toString().padStart(2, '0'); }
         function renderMessage(data) {
-            const msgDiv = document.createElement('div'); msgDiv.className = data.sender === 'A' ? 'message msg-a' : 'message msg-b';
-            msgDiv.innerHTML = `${data.original?`<div class="original">${data.original}</div>`:''}${data.translated?`<div class="translated">${data.translated}</div>`:''}<div class="msg-meta"><span>${data.time}</span><span class="checkmark read">✓✓</span></div>`;
-            chatContainer.appendChild(msgDiv); chatContainer.scrollTop = chatContainer.scrollHeight;
-            document.getElementById('lastMessagePreview').innerText = data.translated || data.original; document.getElementById('lastMessageTime').innerText = data.time;
-        // Force scroll to bottom every time a message is added
-setTimeout(() => {
-    chatContainer.scrollTop = chatContainer.scrollHeight;
-}, 100);
-        }
+    const msgDiv = document.createElement('div');
+    msgDiv.className = data.sender === 'A' ? 'message msg-a' : 'message msg-b';
+    
+    msgDiv.innerHTML = `
+        <div class="original">${data.original || ''}</div>
+        <div class="translated">${data.translated || ''}</div>
+        <div class="msg-meta">
+            <span>${data.time || ''}</span>
+            <span class="checkmark read">✓✓</span>
+        </div>
+    `;
+    
+    chatContainer.appendChild(msgDiv);
+    chatContainer.scrollTop = chatContainer.scrollHeight; 
+    
+    // Update the dashboard preview safely
+    const previewEl = document.getElementById('lastMessagePreview');
+    const timeEl = document.getElementById('lastMessageTime');
+    if (previewEl) previewEl.innerText = data.translated || data.original;
+    if (timeEl) timeEl.innerText = data.time;
+}
 
 const messagesRef = collection(db, "messages");
 
 // Only load messages when the user opens the chat
 function loadChatMessages() {
     onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
+        chatContainer.innerHTML = ''; // Clear loading text
+        
         if (!snapshot.empty) {
-            chatContainer.innerHTML = ''; 
             snapshot.forEach((doc) => renderMessage(doc.data()));
             
             // Force scroll to bottom
@@ -839,12 +852,11 @@ function loadChatMessages() {
                 chatContainer.scrollTop = chatContainer.scrollHeight;
             }, 100);
         } else {
-            // If the database is empty, show a welcome message
             chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">No messages yet. Start translating!</div>';
         }
     }, (error) => {
         console.error("Firebase Error: ", error);
-        chatContainer.innerHTML = '<div style="text-align: center; color: #F87171; margin-top: 50px;">Network error. Please wait a minute and refresh.</div>';
+        chatContainer.innerHTML = '<div style="text-align: center; color: #F87171; margin-top: 50px;">Database connection failed. Please refresh.</div>';
     });
 }
 
