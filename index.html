@@ -409,6 +409,10 @@ select option { background: #0B1020; color: #F4F7FF; }
         
         <div class="input-group">
             <label>Email Address</label>
+            <div class="input-group" id="nameInputGroup" style="display: none;">
+    <label>Full Name</label>
+    <input type="text" id="nameInput" class="auth-input" placeholder="John Doe">
+</div>
             <input type="email" id="emailInput" class="auth-input" placeholder="name@example.com">
         </div>
 
@@ -476,6 +480,32 @@ select option { background: #0B1020; color: #F4F7FF; }
 </div>        
 
 
+<!-- USER PROFILE SCREEN -->
+<div id="profileScreen" style="display: none; flex-direction: column; height: 100dvh; background: #0B1020; padding: 20px; z-index: 9999; position: fixed; top: 0; left: 0; width: 100%; overflow-y: auto;">
+    <div style="display: flex; align-items: center; margin-bottom: 30px;">
+        <span onclick="closeProfile()" style="font-size: 24px; color: #22D3EE; cursor: pointer; margin-right: 15px;">←</span>
+        <h2 style="color: #F4F7FF; font-size: 20px;">My Profile</h2>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 15px;">
+        <div>
+            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Full Name</label>
+            <input type="text" id="profileName" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;" placeholder="Enter your name">
+        </div>
+        <div>
+            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Native Language</label>
+            <select id="profileNativeLang" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
+                <option value="ur">Urdu</option>
+                <option value="en">English</option>
+                <option value="ar">Arabic</option>
+                <option value="es">Spanish</option>
+                <option value="fr">French</option>
+            </select>
+        </div>
+        
+        <button onclick="saveProfile()" style="width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px;">Save Profile</button>
+    </div>
+</div>
         <!-- MAIN APP -->
 <div id="mainApp" style="display: none; flex-direction: column; height: 100dvh; overflow: hidden;">
     <!-- Header -->
@@ -486,7 +516,8 @@ select option { background: #0B1020; color: #F4F7FF; }
         </div>
         <div class="header-icons">
             <span onclick="logout()" style="font-size: 14px; color: #9AA8C2; display: flex; align-items: center; gap: 5px; cursor: pointer;">
-    Sign Out 🚪
+    <span onclick="openProfile()" style="cursor: pointer; font-size: 20px; margin-right: 15px;">👤</span>
+                Sign Out 🚪
 </span>
         </div>
     </div>
@@ -619,7 +650,8 @@ select option { background: #0B1020; color: #F4F7FF; }
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
         import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
         const firebaseConfig = {
             apiKey: "AIzaSyDywymuYlmjORVyBVkyHPl-f6T7WMOi3t4",
@@ -1055,6 +1087,48 @@ window.toggleFullScreenVideo = function() {
         endCallBtn.style.zIndex = '1000'; // BUT keep the end call button ON TOP of the video!
     }
 };
+// --- PROFILE & REGISTRATION LOGIC ---
+let isLoginMode = true; // Keep existing variable
+
+// Toggle Name field visibility when switching Login/Signup
+const originalSwitchAuth = document.getElementById('switchAuth');
+// We need to override the old click listener to show/hide the name field
+// (To do this safely, we will just attach a new listener. In a full refactor, we'd remove the old one).
+
+window.openProfile = function() {
+    document.getElementById('mainApp').style.display = 'none';
+    document.getElementById('profileScreen').style.display = 'flex';
+};
+
+window.closeProfile = function() {
+    document.getElementById('profileScreen').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'flex';
+};
+
+window.saveProfile = async function() {
+    const user = auth.currentUser;
+    if (!user) return;
+
+    const newName = document.getElementById('profileName').value;
+    const newLang = document.getElementById('profileNativeLang').value;
+
+    try {
+        // Save to Firebase Auth
+        await updateProfile(user, { displayName: newName });
+        
+        // Save preferences to Firestore
+        await setDoc(doc(db, "users", user.uid), {
+            fullName: newName,
+            nativeLanguage: newLang,
+            email: user.email
+        }, { merge: true });
+
+        alert("Profile saved successfully!");
+        closeProfile();
+    } catch (error) {
+        alert("Error saving profile: " + error.message);
+    }
+}; 
 </script>
 </body>
                 </html>
