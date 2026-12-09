@@ -25,7 +25,7 @@
     .app-container { width: 100%; max-width: 480px; display: flex; flex-direction: column; height: 100vh; background: transparent; position: relative; overflow: hidden; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
     
     /* --- AUTH SCREEN --- */
-#authScreen { display: none; flex-direction: column; justify-content: center; align-items: center; padding: 30px; height: 100dvh; background: #0B1020; z-index: 50; overflow-y: auto; }
+#authScreen { display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 40px 30px; height: 100dvh; background: #0B1020; z-index: 50; overflow-y: auto; }
 
 .auth-header { text-align: center; margin-bottom: 40px; }
 .auth-logo { font-size: 60px; margin-bottom: 15px; filter: drop-shadow(0 0 15px rgba(34, 211, 238, 0.4)); }
@@ -41,7 +41,7 @@
 .auth-input:focus { border-color: #22D3EE; background: #202B3E; box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.15); }
 .auth-input::placeholder { color: #9AA8C2; }
 
-.auth-btn { width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: 600; cursor: pointer; margin-top: 10px; transition: 0.3s; box-shadow: 0 4px 15px rgba(0, 191, 166, 0.3); }
+.auth-btn { width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: 600; cursor: pointer; margin-top: 20px; margin-bottom: 20px; transition: 0.3s; box-shadow: 0 4px 15px rgba(0, 191, 166, 0.3); }
 .auth-btn:active { transform: scale(0.98); background: #22D3EE; box-shadow: 0 2px 10px rgba(34, 211, 238, 0.3); }
 
 .auth-switch { text-align: center; margin-top: 15px; color: #22D3EE; cursor: pointer; font-size: 14px; font-weight: 500; }
