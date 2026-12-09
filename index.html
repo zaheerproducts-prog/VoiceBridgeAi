@@ -788,19 +788,44 @@ window.swapLanguages = function() {
     a.value = b.value;
     b.value = temp;
 };
+// --- OPEN CHAT FUNCTION ---
 window.openChat = () => { 
     document.getElementById('homeContainer').style.display = 'none'; 
     document.getElementById('mainNav').style.display = 'none'; 
     chatScreen.style.display = 'flex'; 
     
-    // Scroll to bottom immediately
-    chatContainer.scrollTop = chatContainer.scrollHeight;
+    // Load the messages
+    loadChatMessages();
     
-    // Scroll again after a slight delay to ensure it works
+    // Scroll to bottom
     setTimeout(() => {
         chatContainer.scrollTop = chatContainer.scrollHeight;
     }, 300); 
 };
+
+// --- LOAD MESSAGES FUNCTION ---
+function loadChatMessages() {
+    const messagesRef = collection(db, "messages");
+    
+    onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
+        chatContainer.innerHTML = ''; // Clear screen
+        
+        if (!snapshot.empty) {
+            snapshot.forEach((doc) => {
+                renderMessage(doc.data());
+            });
+            
+            setTimeout(() => {
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }, 100);
+        } else {
+            chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">No messages yet. Start translating!</div>';
+        }
+    }, (error) => {
+        console.error("Firebase Error: ", error);
+        chatContainer.innerHTML = '<div style="text-align: center; color: #F87171; margin-top: 50px;">Database connection failed. Please refresh.</div>';
+    });
+}
         window.goHome = () => { 
     chatScreen.style.display = 'none'; 
     document.getElementById('mainApp').style.display = 'flex'; 
@@ -839,26 +864,7 @@ window.openChat = () => {
 
 const messagesRef = collection(db, "messages");
 
-// Only load messages when the user opens the chat
-function loadChatMessages() {
-    onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
-        chatContainer.innerHTML = ''; // Clear loading text
-        
-        if (!snapshot.empty) {
-            snapshot.forEach((doc) => renderMessage(doc.data()));
-            
-            // Force scroll to bottom
-            setTimeout(() => {
-                chatContainer.scrollTop = chatContainer.scrollHeight;
-            }, 100);
-        } else {
-            chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">No messages yet. Start translating!</div>';
-        }
-    }, (error) => {
-        console.error("Firebase Error: ", error);
-        chatContainer.innerHTML = '<div style="text-align: center; color: #F87171; margin-top: 50px;">Database connection failed. Please refresh.</div>';
-    });
-}
+
 
         async function sendMessageToDB(sender, original, translated) {
             await addDoc(messagesRef, { sender, original, translated, time: getCurrentTime(), timestamp: Date.now() });
