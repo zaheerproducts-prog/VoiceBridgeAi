@@ -396,8 +396,8 @@ select option { background: #0B1020; color: #F4F7FF; }
     </div>
 </div>
 
-       <!-- AUTH SCREEN -->
-<div id="authScreen" style="display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 30px; height: 100dvh; background: #0B1020; z-index: 50; overflow-y: auto;"></div>
+<!-- AUTH SCREEN -->
+<div id="authScreen" style="display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 40px 30px; height: 100dvh; background: #0B1020; z-index: 50; overflow-y: auto;">
     <div class="auth-header">
         <div class="auth-logo">🌍</div>
         <h1 class="auth-title">VoiceBridge AI</h1>
@@ -407,12 +407,13 @@ select option { background: #0B1020; color: #F4F7FF; }
     <div class="auth-form">
         <div id="authError" class="error-msg"></div>
         
+        <div class="input-group" id="nameInputGroup" style="display: none;">
+            <label>Full Name</label>
+            <input type="text" id="nameInput" class="auth-input" placeholder="John Doe">
+        </div>
+
         <div class="input-group">
             <label>Email Address</label>
-            <div class="input-group" id="nameInputGroup" style="display: none;">
-    <label>Full Name</label>
-    <input type="text" id="nameInput" class="auth-input" placeholder="John Doe">
-</div>
             <input type="email" id="emailInput" class="auth-input" placeholder="name@example.com">
         </div>
 
