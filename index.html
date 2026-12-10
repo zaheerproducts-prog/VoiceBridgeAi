@@ -424,7 +424,7 @@ select option { background: #0B1020; color: #F4F7FF; }
 
         <button id="authBtn" class="auth-btn">Login</button>
         
-        <div id="switchAuth" class="auth-switch">Don't have an account? Sign Up</div>
+        <button id="switchAuth" class="auth-switch" style="background: none; border: none; width: 100%; text-align: center; cursor: pointer;">Don't have an account? Sign Up</button>
     </div>
 </div>
 
@@ -785,42 +785,58 @@ remoteVideoDiv.innerHTML = ""; // Clear the remote video
         const textInput = document.getElementById('textInput');
         const sendBtn = document.getElementById('sendBtn');
 
-        let isLoginMode = true;
-        switchAuth.addEventListener('click', () => {
-    isLoginMode = !isLoginMode;
-    authBtn.innerText = isLoginMode ? "Login" : "Sign Up";
-    switchAuth.innerText = isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Login";
-    authError.style.display = 'none';
-    
-    // Toggle Full Name field visibility
-    const nameGroup = document.getElementById('nameInputGroup');
-    if (nameGroup) {
-        nameGroup.style.display = isLoginMode ? 'none' : 'block';
-    }
-});
+        // --- AUTHENTICATION LOGIC ---
+let isLoginMode = true; // Tracks if we are on Login or Signup
 
-        authBtn.addEventListener('click', async () => {
-    authError.style.display = 'none';
-    const email = document.getElementById('emailInput').value;
-    const password = document.getElementById('passwordInput').value;
-
-    if (!email || !password) {
-        authError.innerText = "Please enter email and password.";
-        authError.style.display = 'block';
-        return;
-    }
-
-    try {
-        if (isLoginMode) {
-            await signInWithEmailAndPassword(auth, email, password);
-        } else {
-            await createUserWithEmailAndPassword(auth, email, password);
+// 1. Handle the "Sign Up / Login" toggle
+const switchBtn = document.getElementById('switchAuth');
+if (switchBtn) {
+    switchBtn.addEventListener('click', (e) => {
+        e.preventDefault(); // Stops text highlighting/Google search popup
+        isLoginMode = !isLoginMode;
+        
+        // Update UI text
+        document.getElementById('authBtn').innerText = isLoginMode ? "Login" : "Sign Up";
+        switchBtn.innerText = isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Login";
+        document.getElementById('authError').style.display = 'none';
+        
+        // Toggle Full Name field
+        const nameGroup = document.getElementById('nameInputGroup');
+        if (nameGroup) {
+            nameGroup.style.display = isLoginMode ? 'none' : 'block';
         }
-    } catch (error) {
-        authError.innerText = error.message;
-        authError.style.display = 'block';
-    }
-});
+    });
+}
+
+// 2. Handle the Login/Signup Button click
+const authBtnEl = document.getElementById('authBtn');
+if (authBtnEl) {
+    authBtnEl.addEventListener('click', async (e) => {
+        e.preventDefault();
+        const authError = document.getElementById('authError');
+        authError.style.display = 'none';
+
+        const email = document.getElementById('emailInput').value;
+        const password = document.getElementById('passwordInput').value;
+
+        if (!email || !password) {
+            authError.innerText = "Please enter email and password.";
+            authError.style.display = 'block';
+            return;
+        }
+
+        try {
+            if (isLoginMode) {
+                await signInWithEmailAndPassword(auth, email, password);
+            } else {
+                await createUserWithEmailAndPassword(auth, email, password);
+            }
+        } catch (error) {
+            authError.innerText = error.message;
+            authError.style.display = 'block';
+        }
+    });
+}
 
         onAuthStateChanged(auth, (user) => {
     if (user) { 
