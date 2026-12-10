@@ -648,11 +648,13 @@ select option { background: #0B1020; color: #F4F7FF; }
         </div>
     </div>
 
-    <script type="module">
+<script type="module">
+    // --- 1. FIREBASE IMPORTS ---
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
     import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
+    // --- 2. CONFIGURATION ---
     const firebaseConfig = {
         apiKey: "AIzaSyDywymuYlmjORVyBVkyHPl-f6T7WMOi3t4",
         authDomain: "voicebridgeai-92e90.firebaseapp.com",
@@ -667,6 +669,7 @@ select option { background: #0B1020; color: #F4F7FF; }
     const auth = getAuth(app);
     const AGORA_APP_ID = "f12901bdf46f4113b38294f26f518c15"; 
 
+    // --- 3. DOM ELEMENTS ---
     const authScreen = document.getElementById('authScreen');
     const mainApp = document.getElementById('mainApp');
     const emailInput = document.getElementById('emailInput');
@@ -680,9 +683,10 @@ select option { background: #0B1020; color: #F4F7FF; }
     const chatContainer = document.getElementById('chatContainer');
     const textInput = document.getElementById('textInput');
     const sendBtn = document.getElementById('sendBtn');
+    const micBtn = document.getElementById('micBtn');
 
+    // --- 4. AUTH LOGIC ---
     let isLoginMode = true;
-
     switchAuth.addEventListener('click', (e) => {
         e.preventDefault();
         isLoginMode = !isLoginMode;
@@ -697,37 +701,20 @@ select option { background: #0B1020; color: #F4F7FF; }
         authError.style.display = 'none';
         const email = emailInput.value;
         const password = passwordInput.value;
-
-        if (!email || !password) {
-            authError.innerText = "Please enter email and password.";
-            authError.style.display = 'block';
-            return;
-        }
-
+        if (!email || !password) { authError.innerText = "Enter email & password."; authError.style.display = 'block'; return; }
         try {
-            if (isLoginMode) {
-                await signInWithEmailAndPassword(auth, email, password);
-            } else {
-                await createUserWithEmailAndPassword(auth, email, password);
-            }
-        } catch (error) {
-            authError.innerText = error.message;
-            authError.style.display = 'block';
-        }
+            if (isLoginMode) await signInWithEmailAndPassword(auth, email, password);
+            else await createUserWithEmailAndPassword(auth, email, password);
+        } catch (error) { authError.innerText = error.message; authError.style.display = 'block'; }
     });
 
     onAuthStateChanged(auth, (user) => {
-        if (user) { 
-            authScreen.style.display = 'none'; 
-            mainApp.style.display = 'flex'; 
-        } else { 
-            authScreen.style.display = 'flex'; 
-            mainApp.style.display = 'none'; 
-        }
+        if (user) { authScreen.style.display = 'none'; mainApp.style.display = 'flex'; } 
+        else { authScreen.style.display = 'flex'; mainApp.style.display = 'none'; }
     });
 
+    // --- 5. NAVIGATION & PROFILE ---
     window.logout = () => signOut(auth);
-
     window.openChat = () => { 
         homeContainer.style.display = 'none'; 
         document.getElementById('mainNav').style.display = 'none'; 
@@ -735,26 +722,28 @@ select option { background: #0B1020; color: #F4F7FF; }
         loadChatMessages();
         setTimeout(() => { chatContainer.scrollTop = chatContainer.scrollHeight; }, 300); 
     }
-
     window.goHome = () => { 
         chatScreen.style.display = 'none'; 
         mainApp.style.display = 'flex'; 
         homeContainer.style.display = 'flex'; 
         document.getElementById('mainNav').style.display = 'flex'; 
     }
-
-    window.openProfile = function() {
-        mainApp.style.display = 'none';
-        document.getElementById('profileScreen').style.display = 'flex';
+    window.openProfile = function() { mainApp.style.display = 'none'; document.getElementById('profileScreen').style.display = 'flex'; };
+    window.closeProfile = function() { document.getElementById('profileScreen').style.display = 'none'; mainApp.style.display = 'flex'; };
+    
+    window.saveProfile = async function() {
+        const user = auth.currentUser; if (!user) return;
+        const newName = document.getElementById('profileName').value;
+        const newLang = document.getElementById('profileNativeLang').value;
+        try {
+            await updateProfile(user, { displayName: newName });
+            await setDoc(doc(db, "users", user.uid), { fullName: newName, nativeLanguage: newLang, email: user.email }, { merge: true });
+            alert("Profile saved!"); closeProfile();
+        } catch (error) { alert("Error: " + error.message); }
     };
 
-    window.closeProfile = function() {
-        document.getElementById('profileScreen').style.display = 'none';
-        mainApp.style.display = 'flex';
-    };
-
+    // --- 6. CHAT LOGIC ---
     const messagesRef = collection(db, "messages");
-
     function loadChatMessages() {
         onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
             chatContainer.innerHTML = ''; 
@@ -780,19 +769,55 @@ select option { background: #0B1020; color: #F4F7FF; }
         chatContainer.appendChild(msgDiv);
         chatContainer.scrollTop = chatContainer.scrollHeight; 
     }
-    
-    window.saveProfile = async function() {
-        const user = auth.currentUser;
-        if (!user) return;
-        const newName = document.getElementById('profileName').value;
-        const newLang = document.getElementById('profileNativeLang').value;
-        try {
-            await updateProfile(user, { displayName: newName });
-            await setDoc(doc(db, "users", user.uid), { fullName: newName, nativeLanguage: newLang, email: user.email }, { merge: true });
-            alert("Profile saved!");
-            closeProfile();
-        } catch (error) { alert("Error: " + error.message); }
+
+    // --- 7. MENU & TOAST LOGIC ---
+    window.toggleMenu = function() {
+        const menu = document.getElementById('chatMenu');
+        if (menu) menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
     };
-</script>
+    
+    window.clearChat = function() {
+        if (confirm("Clear chat history on screen?")) {
+            document.getElementById('chatContainer').innerHTML = '';
+            document.getElementById('chatMenu').style.display = 'none';
+        }
+    };
+
+    window.showToast = function(message) {
+        const menu = document.getElementById('chatMenu'); if (menu) menu.style.display = 'none';
+        const toast = document.createElement('div');
+        toast.innerText = message;
+        toast.style.position = 'fixed'; toast.style.bottom = '100px'; toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)'; toast.style.background = '#202B3E';
+        toast.style.color = '#F4F7FF'; toast.style.padding = '12px 20px'; toast.style.borderRadius = '20px';
+        toast.style.border = '1px solid #29364B'; toast.style.zIndex = '9999';
+        document.body.appendChild(toast);
+        setTimeout(() => { toast.style.opacity = '0'; setTimeout(() => toast.remove(), 300); }, 2000);
+    };
+
+    document.addEventListener('click', function(event) {
+        const menu = document.getElementById('chatMenu');
+        const menuBtn = document.querySelector('.chat-header-icons span:last-child');
+        if (menu && menuBtn && !menu.contains(event.target) && !menuBtn.contains(event.target)) {
+            menu.style.display = 'none';
+        }
+    });
+
+    // --- 8. FULL SCREEN VIDEO TOGGLE ---
+    window.toggleFullScreenVideo = function() {
+        const localVideo = document.getElementById('localVideo');
+        const endCallBtn = document.querySelector('.call-controls');
+        if (localVideo.style.width === '100%') {
+            localVideo.style.width = '110px'; localVideo.style.height = '160px';
+            localVideo.style.bottom = '120px'; localVideo.style.right = '20px';
+            localVideo.style.zIndex = '10'; endCallBtn.style.zIndex = '20';
+        } else {
+            localVideo.style.width = '100%'; localVideo.style.height = '100%';
+            localVideo.style.bottom = '0'; localVideo.style.right = '0';
+            localVideo.style.zIndex = '999'; endCallBtn.style.zIndex = '1000';
+        }
+    };
+
+</script>    
 </body>
                 </html>
