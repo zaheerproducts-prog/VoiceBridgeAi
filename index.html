@@ -787,20 +787,40 @@ remoteVideoDiv.innerHTML = ""; // Clear the remote video
 
         let isLoginMode = true;
         switchAuth.addEventListener('click', () => {
-            isLoginMode = !isLoginMode;
-            authBtn.innerText = isLoginMode ? "Login" : "Sign Up";
-            switchAuth.innerText = isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Login";
-            authError.style.display = 'none';
-        });
+    isLoginMode = !isLoginMode;
+    authBtn.innerText = isLoginMode ? "Login" : "Sign Up";
+    switchAuth.innerText = isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Login";
+    authError.style.display = 'none';
+    
+    // Toggle Full Name field visibility
+    const nameGroup = document.getElementById('nameInputGroup');
+    if (nameGroup) {
+        nameGroup.style.display = isLoginMode ? 'none' : 'block';
+    }
+});
 
         authBtn.addEventListener('click', async () => {
-            authError.style.display = 'none';
-            if (!emailInput.value || !passwordInput.value) return authError.innerText = "Enter email & password.", authError.style.display = 'block';
-            try {
-                if (isLoginMode) await signInWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
-                else await createUserWithEmailAndPassword(auth, emailInput.value, passwordInput.value);
-            } catch (error) { authError.innerText = error.message; authError.style.display = 'block'; }
-        });
+    authError.style.display = 'none';
+    const email = document.getElementById('emailInput').value;
+    const password = document.getElementById('passwordInput').value;
+
+    if (!email || !password) {
+        authError.innerText = "Please enter email and password.";
+        authError.style.display = 'block';
+        return;
+    }
+
+    try {
+        if (isLoginMode) {
+            await signInWithEmailAndPassword(auth, email, password);
+        } else {
+            await createUserWithEmailAndPassword(auth, email, password);
+        }
+    } catch (error) {
+        authError.innerText = error.message;
+        authError.style.display = 'block';
+    }
+});
 
         onAuthStateChanged(auth, (user) => {
     if (user) { 
