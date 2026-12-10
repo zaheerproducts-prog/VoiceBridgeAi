@@ -649,175 +649,54 @@ select option { background: #0B1020; color: #F4F7FF; }
     </div>
 
     <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
-import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyDywymuYlmjORVyBVkyHPl-f6T7WMOi3t4",
-            authDomain: "voicebridgeai-92e90.firebaseapp.com",
-            projectId: "voicebridgeai-92e90",
-            storageBucket: "voicebridgeai-92e90.firebasestorage.app",
-            messagingSenderId: "225228601263",
-            appId: "1:225228601263:web:96cc6160b884f5f5f6e15a"
-        };
+    const firebaseConfig = {
+        apiKey: "AIzaSyDywymuYlmjORVyBVkyHPl-f6T7WMOi3t4",
+        authDomain: "voicebridgeai-92e90.firebaseapp.com",
+        projectId: "voicebridgeai-92e90",
+        storageBucket: "voicebridgeai-92e90.firebasestorage.app",
+        messagingSenderId: "225228601263",
+        appId: "1:225228601263:web:96cc6160b884f5f5f6e15a"
+    };
 
-        const app = initializeApp(firebaseConfig);
-        const db = getFirestore(app);
-        const auth = getAuth(app);
-// --- DETERMINE USER SIDE ---
-let currentUserSide = 'A'; // Default to A
-onAuthStateChanged(auth, (user) => {
-    if (user) {
-        // If the email contains 'test2', they are Person B. Otherwise, Person A.
-        currentUserSide = user.email.includes('test2') ? 'B' : 'A';
-    }
-});
-        // AGORA SETUP
-        const AGORA_APP_ID = "f12901bdf46f4113b38294f26f518c15"; 
-        
-        let rtcClient = null;
-        let localTracks = { videoTrack: null, audioTrack: null };
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const AGORA_APP_ID = "f12901bdf46f4113b38294f26f518c15"; 
 
-        const callScreen = document.getElementById('callScreen');
-        const localVideoDiv = document.getElementById('localVideo');
-        const remoteVideoDiv = document.getElementById('remoteVideo');
+    const authScreen = document.getElementById('authScreen');
+    const mainApp = document.getElementById('mainApp');
+    const emailInput = document.getElementById('emailInput');
+    const passwordInput = document.getElementById('passwordInput');
+    const authBtn = document.getElementById('authBtn');
+    const switchAuth = document.getElementById('switchAuth');
+    const authError = document.getElementById('authError');
+    const nameInputGroup = document.getElementById('nameInputGroup');
+    const homeContainer = document.getElementById('homeContainer');
+    const chatScreen = document.getElementById('chatScreen');
+    const chatContainer = document.getElementById('chatContainer');
+    const textInput = document.getElementById('textInput');
+    const sendBtn = document.getElementById('sendBtn');
 
-        window.joinCall = async function(withVideo) {
-    // 1. Ask Chrome for permission FIRST
-    try {
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
-        // Stop the temporary stream so Agora can use the camera
-        stream.getTracks().forEach(track => track.stop());
-    } catch (e) {
-        alert("Camera/Microphone permission was denied. Please allow it in Chrome settings.");
-        return;
-    }
+    let isLoginMode = true;
 
-    // 2. Now start the Agora call
-    callScreen.style.display = 'flex';
-    // Toggle Audio vs Video UI
-const audioUI = document.getElementById('audioCallUI');
-const remoteVideo = document.getElementById('remoteVideo');
-const localVideo = document.getElementById('localVideo');
-
-if (withVideo) {
-    audioUI.style.display = 'none';
-    remoteVideo.style.display = 'block';
-    localVideo.style.display = 'block';
-} else {
-    audioUI.style.display = 'flex';
-    remoteVideo.style.display = 'none';
-    localVideo.style.display = 'none';
-}
-
-    remoteVideoDiv.innerHTML = "";
-
-    rtcClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
-
-    rtcClient.on("user-published", async (user, mediaType) => {
-        await rtcClient.subscribe(user, mediaType);
-        if (mediaType === "video") {
-            remoteVideoDiv.innerHTML = "";
-            user.videoTrack.play(remoteVideoDiv);
-        }
-        if (mediaType === "audio") {
-            user.audioTrack.play();
-        }
-    });
-
-    try {
-        // Generate a random UID for this session
-const uid = 0; 
-const tokenResponse = await fetch(`https://voice-bridge-ai-zeta.vercel.app/token?channel=VoiceBridgeRoom&uid=${uid}`);
-const tokenData = await tokenResponse.json();
-
-// Join the channel first
-await rtcClient.join(AGORA_APP_ID, "VoiceBridgeRoom", tokenData.token, uid);
-
-// Only after joining, create and publish tracks
-if (withVideo) {
-    localTracks.videoTrack = await AgoraRTC.createCameraVideoTrack();
-    localTracks.videoTrack.play(localVideoDiv); 
-    localVideoDiv.style.display = 'block';
-}
-localTracks.audioTrack = await AgoraRTC.createMicrophoneAudioTrack();
-
-let tracksToPublish = [localTracks.audioTrack];
-if (localTracks.videoTrack) tracksToPublish.push(localTracks.videoTrack);
-
-await rtcClient.publish(tracksToPublish);
-        
-    } catch (error) {
-        console.error(error);
-        alert("Agora could not connect. Error: " + error.message);
-        leaveCall();
-    }
-        }
-
-        window.leaveCall = async function() {
-            if (rtcClient) {
-                if (localTracks.audioTrack) { localTracks.audioTrack.stop(); localTracks.audioTrack.close(); }
-                if (localTracks.videoTrack) { localTracks.videoTrack.stop(); localTracks.videoTrack.close(); }
-                await rtcClient.leave();
-                rtcClient = null;
-            }
-           callScreen.style.display = 'none';
-localVideoDiv.innerHTML = ""; // Clear the local video
-remoteVideoDiv.innerHTML = ""; // Clear the remote video
-        }
-
-        // Auth and Chat Logic (Same as before)
-        const authScreen = document.getElementById('authScreen');
-        const mainApp = document.getElementById('mainApp');
-        const emailInput = document.getElementById('emailInput');
-        const passwordInput = document.getElementById('passwordInput');
-        const authBtn = document.getElementById('authBtn');
-        const switchAuth = document.getElementById('switchAuth');
-        const authError = document.getElementById('authError');
-        const homeContainer = document.getElementById('homeContainer');
-        const chatScreen = document.getElementById('chatScreen');
-        const micBtn = document.getElementById('micBtn');
-        const langA = document.getElementById('langA');
-        const langB = document.getElementById('langB');
-        const chatContainer = document.getElementById('chatContainer');
-        const textInput = document.getElementById('textInput');
-        const sendBtn = document.getElementById('sendBtn');
-
-        // --- AUTHENTICATION LOGIC ---
-let isLoginMode = true; // Tracks if we are on Login or Signup
-
-// 1. Handle the "Sign Up / Login" toggle
-const switchBtn = document.getElementById('switchAuth');
-if (switchBtn) {
-    switchBtn.addEventListener('click', (e) => {
-        e.preventDefault(); // Stops text highlighting/Google search popup
-        isLoginMode = !isLoginMode;
-        
-        // Update UI text
-        document.getElementById('authBtn').innerText = isLoginMode ? "Login" : "Sign Up";
-        switchBtn.innerText = isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Login";
-        document.getElementById('authError').style.display = 'none';
-        
-        // Toggle Full Name field
-        const nameGroup = document.getElementById('nameInputGroup');
-        if (nameGroup) {
-            nameGroup.style.display = isLoginMode ? 'none' : 'block';
-        }
-    });
-}
-
-// 2. Handle the Login/Signup Button click
-const authBtnEl = document.getElementById('authBtn');
-if (authBtnEl) {
-    authBtnEl.addEventListener('click', async (e) => {
+    switchAuth.addEventListener('click', (e) => {
         e.preventDefault();
-        const authError = document.getElementById('authError');
+        isLoginMode = !isLoginMode;
+        authBtn.innerText = isLoginMode ? "Login" : "Sign Up";
+        switchAuth.innerText = isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Login";
         authError.style.display = 'none';
+        if(nameInputGroup) nameInputGroup.style.display = isLoginMode ? 'none' : 'block';
+    });
 
-        const email = document.getElementById('emailInput').value;
-        const password = document.getElementById('passwordInput').value;
+    authBtn.addEventListener('click', async (e) => {
+        e.preventDefault();
+        authError.style.display = 'none';
+        const email = emailInput.value;
+        const password = passwordInput.value;
 
         if (!email || !password) {
             authError.innerText = "Please enter email and password.";
@@ -836,335 +715,84 @@ if (authBtnEl) {
             authError.style.display = 'block';
         }
     });
-}
 
-        onAuthStateChanged(auth, (user) => {
-    if (user) { 
-        authScreen.style.display = 'none'; 
+    onAuthStateChanged(auth, (user) => {
+        if (user) { 
+            authScreen.style.display = 'none'; 
+            mainApp.style.display = 'flex'; 
+        } else { 
+            authScreen.style.display = 'flex'; 
+            mainApp.style.display = 'none'; 
+        }
+    });
+
+    window.logout = () => signOut(auth);
+
+    window.openChat = () => { 
+        homeContainer.style.display = 'none'; 
+        document.getElementById('mainNav').style.display = 'none'; 
+        chatScreen.style.display = 'flex'; 
+        loadChatMessages();
+        setTimeout(() => { chatContainer.scrollTop = chatContainer.scrollHeight; }, 300); 
+    }
+
+    window.goHome = () => { 
+        chatScreen.style.display = 'none'; 
         mainApp.style.display = 'flex'; 
-    } else { 
-        authScreen.style.display = 'flex'; 
-        mainApp.style.display = 'none'; 
+        homeContainer.style.display = 'flex'; 
+        document.getElementById('mainNav').style.display = 'flex'; 
     }
-});
 
-        window.logout = () => signOut(auth);
-        // --- LANGUAGE SWAP FUNCTION ---
-window.swapLanguages = function() {
-    const a = document.getElementById('langA');
-    const b = document.getElementById('langB');
-    const temp = a.value;
-    a.value = b.value;
-    b.value = temp;
-};
-// --- OPEN CHAT FUNCTION ---
-window.openChat = () => { 
-    document.getElementById('homeContainer').style.display = 'none'; 
-    document.getElementById('mainNav').style.display = 'none'; 
-    chatScreen.style.display = 'flex'; 
-    
-    // Load the messages
-    loadChatMessages();
-    
-    // Scroll to bottom
-    setTimeout(() => {
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-    }, 300); 
-};
-
-// --- LOAD MESSAGES FUNCTION ---
-function loadChatMessages() {
-    const messagesRef = collection(db, "messages");
-    
-    onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
-        chatContainer.innerHTML = ''; // Clear screen
-        
-        if (!snapshot.empty) {
-            snapshot.forEach((doc) => {
-                renderMessage(doc.data());
-            });
-            
-            setTimeout(() => {
-                chatContainer.scrollTop = chatContainer.scrollHeight;
-            }, 100);
-        } else {
-            chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">No messages yet. Start translating!</div>';
-        }
-    }, (error) => {
-        console.error("Firebase Error: ", error);
-        chatContainer.innerHTML = '<div style="text-align: center; color: #F87171; margin-top: 50px;">Database connection failed. Please refresh.</div>';
-    });
-}
-        window.goHome = () => { 
-    chatScreen.style.display = 'none'; 
-    document.getElementById('mainApp').style.display = 'flex'; 
-    document.getElementById('homeContainer').style.display = 'flex'; // Ensure this is visible
-    document.getElementById('mainNav').style.display = 'flex'; // Ensure bottom nav is visible
-}
-        window.switchTab = (t) => alert("Tab feature coming next!");
-
-        function speakText(text, langCode) {
-            window.speechSynthesis.cancel(); if (!text) return;
-            const utterance = new SpeechSynthesisUtterance(text); utterance.lang = langCode; utterance.rate = 0.9; window.speechSynthesis.speak(utterance);
-        }
-        function getCurrentTime() { const n = new Date(); return n.getHours() + ":" + n.getMinutes().toString().padStart(2, '0'); }
-        function renderMessage(data) {
-    const msgDiv = document.createElement('div');
-    msgDiv.className = data.sender === 'A' ? 'message msg-a' : 'message msg-b';
-    
-    msgDiv.innerHTML = `
-        <div class="original">${data.original || ''}</div>
-        <div class="translated">${data.translated || ''}</div>
-        <div class="msg-meta">
-            <span>${data.time || ''}</span>
-            <span class="checkmark read">✓✓</span>
-        </div>
-    `;
-    
-    chatContainer.appendChild(msgDiv);
-    chatContainer.scrollTop = chatContainer.scrollHeight; 
-    
-    // Update the dashboard preview safely
-    const previewEl = document.getElementById('lastMessagePreview');
-    const timeEl = document.getElementById('lastMessageTime');
-    if (previewEl) previewEl.innerText = data.translated || data.original;
-    if (timeEl) timeEl.innerText = data.time;
-}
-
-const messagesRef = collection(db, "messages");
-
-
-
-        async function sendMessageToDB(sender, original, translated) {
-            await addDoc(messagesRef, { sender, original, translated, time: getCurrentTime(), timestamp: Date.now() });
-        }
-
-        async function processTranslation(transcript) {
-    let translatedText = "";
-    if (transcript) {
-        try {
-            const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(transcript)}&langpair=${langA.value.split('-')[0]}|${langB.value.split('-')[0]}`);
-            
-            if (!res.ok) {
-                throw new Error(`API Error: ${res.status}`);
-            }
-            
-            const data = await res.json(); 
-            
-            if (data.responseData && data.responseData.translatedText) {
-                translatedText = data.responseData.translatedText;
-            } else if (data.responseStatus === 403 || data.responseStatus === 429) {
-                translatedText = "Daily limit reached. Please wait 24 hours.";
-            } else {
-                translatedText = "Translation failed. Try shorter text.";
-            }
-            
-        } catch (e) { 
-            console.error(e);
-            translatedText = "Connection failed. Check internet."; 
-        }
-    }
-   sendMessageToDB(currentUserSide, transcript, translatedText); 
-    if (translatedText) speakText(translatedText, langB.value);
-}
-    // --- TEXT INPUT AND MICROPHONE LOGIC ---
-sendBtn.addEventListener('click', () => { 
-    const t = textInput.value.trim(); 
-    if (!t) return; 
-    processTranslation(t); 
-    textInput.value = ''; 
-    textInput.style.height = 'auto'; 
-});
-
-if (window.SpeechRecognition || window.webkitSpeechRecognition) {
-    const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)(); 
-    rec.continuous = false; 
-    rec.interimResults = false;
-    
-    micBtn.addEventListener('click', () => { 
-        rec.lang = langA.value; 
-        try { 
-            rec.start(); 
-            micBtn.classList.add('listening'); 
-        } catch(e) {} 
-    });
-    
-    rec.onresult = (event) => {
-        processTranslation(event.results[0][0].transcript);
+    window.openProfile = function() {
+        mainApp.style.display = 'none';
+        document.getElementById('profileScreen').style.display = 'flex';
     };
-    rec.onend = () => micBtn.classList.remove('listening'); 
-    rec.onerror = () => micBtn.classList.remove('listening');
-}
-    // --- FINAL KEYBOARD FIX ---
-const chatInput = document.getElementById('textInput');
-if (chatInput) {
-    chatInput.addEventListener('focus', () => {
-        // When user clicks input, scroll the chat to the bottom smoothly
-        setTimeout(() => {
-            chatContainer.scrollTop = chatContainer.scrollHeight;
-        }, 300);
-    });
-} 
-// --- NEW TRANSLATION SCREEN LOGIC ---
-window.openNewTranslation = function() {
-    document.getElementById('mainApp').style.display = 'none';
-    document.getElementById('newTranslationScreen').style.display = 'flex';
-};
 
-window.closeNewTranslation = function() {
-    document.getElementById('newTranslationScreen').style.display = 'none';
-    document.getElementById('mainApp').style.display = 'flex';
-};
+    window.closeProfile = function() {
+        document.getElementById('profileScreen').style.display = 'none';
+        mainApp.style.display = 'flex';
+    };
 
-window.startNewChat = function() {
-    // 1. Get the selected languages
-    const a = document.getElementById('newLangA').value;
-    const b = document.getElementById('newLangB').value;
-    
-    // 2. Set them in the chat screen dropdowns
-    document.getElementById('langA').value = a;
-    document.getElementById('langB').value = b;
-    
-    // 3. Hide the New Translation screen
-    document.getElementById('newTranslationScreen').style.display = 'none';
-    
-    // 4. Show the Main App wrapper first
-    document.getElementById('mainApp').style.display = 'flex';
-    
-    // 5. Hide the Dashboard Home
-    document.getElementById('homeContainer').style.display = 'none';
-    document.getElementById('mainNav').style.display = 'none';
-    
-    // 6. Show the Chat Screen
-    document.getElementById('chatScreen').style.display = 'flex';
-    
-    // 7. Scroll chat to bottom
-    setTimeout(() => {
-        const chatContainer = document.getElementById('chatContainer');
-        chatContainer.scrollTop = chatContainer.scrollHeight;
-    }, 300);
-};
-// --- CHAT MENU LOGIC ---
-window.toggleMenu = function() {
-    const menu = document.getElementById('chatMenu');
-    if (menu) {
-        menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+    const messagesRef = collection(db, "messages");
+
+    function loadChatMessages() {
+        onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
+            chatContainer.innerHTML = ''; 
+            if (!snapshot.empty) {
+                snapshot.forEach((doc) => renderMessage(doc.data()));
+                setTimeout(() => { chatContainer.scrollTop = chatContainer.scrollHeight; }, 100);
+            } else {
+                chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">No messages yet.</div>';
+            }
+        }, (error) => {
+            chatContainer.innerHTML = '<div style="color: #F87171; text-align: center;">Database error.</div>';
+        });
     }
-};
 
-window.clearChat = function() {
-    if (confirm("Are you sure you want to clear the chat history?")) {
-        const container = document.getElementById('chatContainer');
-        if (container) container.innerHTML = '';
-        const menu = document.getElementById('chatMenu');
-        if (menu) menu.style.display = 'none';
+    function renderMessage(data) {
+        const msgDiv = document.createElement('div');
+        msgDiv.className = data.sender === 'A' ? 'message msg-a' : 'message msg-b';
+        msgDiv.innerHTML = `
+            <div class="original">${data.original || ''}</div>
+            <div class="translated">${data.translated || ''}</div>
+            <div class="msg-meta"><span>${data.time || ''}</span><span class="checkmark read">✓✓</span></div>
+        `;
+        chatContainer.appendChild(msgDiv);
+        chatContainer.scrollTop = chatContainer.scrollHeight; 
     }
-};
-
-// Close menu when clicking outside
-document.addEventListener('click', function(event) {
-    const menu = document.getElementById('chatMenu');
-    const menuBtn = document.querySelector('.chat-header-icons span:last-child');
-    if (menu && menuBtn && !menu.contains(event.target) && !menuBtn.contains(event.target)) {
-        menu.style.display = 'none';
-    }
-});
-// --- TOAST NOTIFICATION LOGIC ---
-window.showToast = function(message) {
-    // Close the menu
-    const menu = document.getElementById('chatMenu');
-    if (menu) menu.style.display = 'none';
-
-    // Create toast element
-    const toast = document.createElement('div');
-    toast.innerText = message;
-    toast.style.position = 'fixed';
-    toast.style.bottom = '100px';
-    toast.style.left = '50%';
-    toast.style.transform = 'translateX(-50%)';
-    toast.style.background = '#202B3E';
-    toast.style.color = '#F4F7FF';
-    toast.style.padding = '12px 20px';
-    toast.style.borderRadius = '20px';
-    toast.style.border = '1px solid #29364B';
-    toast.style.zIndex = '9999';
-    toast.style.fontSize = '14px';
-    toast.style.boxShadow = '0 4px 15px rgba(0,0,0,0.5)';
-    toast.style.transition = 'opacity 0.3s ease';
     
-    document.body.appendChild(toast);
-
-    // Remove toast after 2 seconds
-    setTimeout(() => {
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 300);
-    }, 2000);
-}; 
-
-// --- FULL SCREEN VIDEO TOGGLE ---
-window.toggleFullScreenVideo = function() {
-    const localVideo = document.getElementById('localVideo');
-    const endCallBtn = document.querySelector('.call-controls');
-    
-    if (localVideo.style.width === '100%') {
-        // Revert to small
-        localVideo.style.width = '110px';
-        localVideo.style.height = '160px';
-        localVideo.style.bottom = '120px';
-        localVideo.style.right = '20px';
-        localVideo.style.zIndex = '10';
-        endCallBtn.style.zIndex = '20'; // Put button back below video
-    } else {
-        // Go full screen
-        localVideo.style.width = '100%';
-        localVideo.style.height = '100%';
-        localVideo.style.bottom = '0';
-        localVideo.style.right = '0';
-        localVideo.style.zIndex = '999'; // Bring video to front
-        endCallBtn.style.zIndex = '1000'; // BUT keep the end call button ON TOP of the video!
-    }
-};
-
-
-// Toggle Name field visibility when switching Login/Signup
-const originalSwitchAuth = document.getElementById('switchAuth');
-// We need to override the old click listener to show/hide the name field
-// (To do this safely, we will just attach a new listener. In a full refactor, we'd remove the old one).
-
-window.openProfile = function() {
-    document.getElementById('mainApp').style.display = 'none';
-    document.getElementById('profileScreen').style.display = 'flex';
-};
-
-window.closeProfile = function() {
-    document.getElementById('profileScreen').style.display = 'none';
-    document.getElementById('mainApp').style.display = 'flex';
-};
-
-window.saveProfile = async function() {
-    const user = auth.currentUser;
-    if (!user) return;
-
-    const newName = document.getElementById('profileName').value;
-    const newLang = document.getElementById('profileNativeLang').value;
-
-    try {
-        // Save to Firebase Auth
-        await updateProfile(user, { displayName: newName });
-        
-        // Save preferences to Firestore
-        await setDoc(doc(db, "users", user.uid), {
-            fullName: newName,
-            nativeLanguage: newLang,
-            email: user.email
-        }, { merge: true });
-
-        alert("Profile saved successfully!");
-        closeProfile();
-    } catch (error) {
-        alert("Error saving profile: " + error.message);
-    }
-}; 
+    window.saveProfile = async function() {
+        const user = auth.currentUser;
+        if (!user) return;
+        const newName = document.getElementById('profileName').value;
+        const newLang = document.getElementById('profileNativeLang').value;
+        try {
+            await updateProfile(user, { displayName: newName });
+            await setDoc(doc(db, "users", user.uid), { fullName: newName, nativeLanguage: newLang, email: user.email }, { merge: true });
+            alert("Profile saved!");
+            closeProfile();
+        } catch (error) { alert("Error: " + error.message); }
+    };
 </script>
 </body>
                 </html>
