@@ -916,17 +916,41 @@ window.closeNewTranslation = function() {
 };
 
 window.startNewChat = function() {
+    // 1. Set the languages
     const a = document.getElementById('newLangA').value;
     const b = document.getElementById('newLangB').value;
     document.getElementById('langA').value = a;
     document.getElementById('langB').value = b;
     
+    // 2. Hide the New Translation screen
     document.getElementById('newTranslationScreen').style.display = 'none';
-    document.getElementById('mainApp').style.display = 'none';
+    
+    // 3. Show the Main App
+    document.getElementById('mainApp').style.display = 'flex';
+    
+    // 4. Hide the Dashboard Home and Footer
+    document.getElementById('homeContainer').style.display = 'none';
+    document.getElementById('mainNav').style.display = 'none';
+    
+    // 5. Show the Chat Screen
     document.getElementById('chatScreen').style.display = 'flex';
     
+    // 6. Load messages
     loadChatMessages();
+    
+    // 7. Scroll to bottom
+    setTimeout(() => { 
+        document.getElementById('chatContainer').scrollTop = document.getElementById('chatContainer').scrollHeight; 
+    }, 300);
 };   
+// --- SWAP LANGUAGES LOGIC ---
+document.querySelector('.swap-btn').addEventListener('click', () => {
+    const a = document.getElementById('langA');
+    const b = document.getElementById('langB');
+    const temp = a.value;
+    a.value = b.value;
+    b.value = temp;
+});
 // --- 8. FULL SCREEN VIDEO TOGGLE ---
     window.toggleFullScreenVideo = function() {
         const localVideo = document.getElementById('localVideo');
@@ -999,10 +1023,22 @@ window.joinCall = async function(withVideo) {
 
 window.leaveCall = async function() {
     if (rtcClient) {
+        // Stop local tracks (turns off camera and mic)
+        const localTracks = rtcClient.localTracks;
+        if (localTracks) {
+            localTracks.forEach(track => {
+                track.stop();
+                track.close();
+            });
+        }
         await rtcClient.leave();
         rtcClient = null;
     }
+    
+    // Hide the screen and clear video containers
     document.getElementById('callScreen').style.display = 'none';
+    document.getElementById('localVideo').innerHTML = '';
+    document.getElementById('remoteVideo').innerHTML = '';
 };
 </script>    
 </body>
