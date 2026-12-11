@@ -638,7 +638,7 @@ select option { background: #0B1020; color: #F4F7FF; }
 
             <div class="chat-container" id="chatContainer"></div>
 
-            <div class="bottom-bar">
+            <div class="bottom-bar" style="user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;">
                 <div class="input-wrapper">
                     <textarea id="textInput" placeholder="Message..." rows="1"></textarea>
                     <button class="mic-btn" id="micBtn">🎤</button>
@@ -802,7 +802,46 @@ select option { background: #0B1020; color: #F4F7FF; }
             menu.style.display = 'none';
         }
     });
+// --- 9. SEND MESSAGE LOGIC ---
+sendBtn.addEventListener('click', async () => {
+    const text = textInput.value.trim();
+    if (!text) return;
 
+    textInput.value = '';
+    textInput.style.height = 'auto';
+
+    try {
+        // Translate the text using the free API
+        const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${document.getElementById('langA').value.split('-')[0]}|${document.getElementById('langB').value.split('-')[0]}`);
+        const data = await response.json();
+        const translated = data.responseData.translatedText;
+
+        // Save to Firebase
+        await addDoc(messagesRef, {
+            sender: 'A',
+            original: text,
+            translated: translated,
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            timestamp: Date.now()
+        });
+
+        // Speak the translation
+        const utterance = new SpeechSynthesisUtterance(translated);
+        utterance.lang = document.getElementById('langB').value;
+        window.speechSynthesis.speak(utterance);
+
+    } catch (error) {
+        alert("Translation failed. Check internet.");
+    }
+});
+
+// Allow pressing Enter to send
+textInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        sendBtn.click();
+    }
+});
     // --- 8. FULL SCREEN VIDEO TOGGLE ---
     window.toggleFullScreenVideo = function() {
         const localVideo = document.getElementById('localVideo');
@@ -818,6 +857,68 @@ select option { background: #0B1020; color: #F4F7FF; }
         }
     };
 
+// --- 10. AGORA CALL LOGIC (Basic Setup) ---
+let rtcClient = null;
+
+window.joinCall = async function(withVideo) {
+    // Ask for permission first
+    try {
+        await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
+    } catch (e) {
+        alert("Please allow camera/microphone permissions.");
+        return;
+    }
+
+    document.getElementById('callScreen').style.display = 'flex';
+    
+    // Show/Hide UI based on call type
+    const audioUI = document.getElementById('audioCallUI');
+    const remoteVideo = document.getElementById('remoteVideo');
+    const localVideo = document.getElementById('localVideo');
+    
+    if (withVideo) {
+        audioUI.style.display = 'none';
+        remoteVideo.style.display = 'block';
+        localVideo.style.display = 'block';
+    } else {
+        audioUI.style.display = 'flex';
+        remoteVideo.style.display = 'none';
+        localVideo.style.display = 'none';
+    }
+
+    // Initialize Agora
+    rtcClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+
+    try {
+        // Fetch Token from Vercel
+        const tokenResponse = await fetch(`https://voice-bridge-ai-zeta.vercel.app/token?channel=VoiceBridgeRoom&uid=0`);
+        const tokenData = await tokenResponse.json();
+
+        // Join Channel
+        await rtcClient.join(AGORA_APP_ID, "VoiceBridgeRoom", tokenData.token, 0);
+        
+        // Publish Tracks
+        if (withVideo) {
+            const videoTrack = await AgoraRTC.createCameraVideoTrack();
+            videoTrack.play('localVideo');
+            await rtcClient.publish(videoTrack);
+        }
+        const audioTrack = await AgoraRTC.createMicrophoneAudioTrack();
+        await rtcClient.publish(audioTrack);
+
+    } catch (error) {
+        alert("Call failed: " + error.message);
+        window.leaveCall();
+    }
+};
+
+window.leaveCall = async function() {
+    if (rtcClient) {
+        await rtcClient.leave();
+        rtcClient = null;
+    }
+    document.getElementById('callScreen').style.display = 'none';
+};
 </script>    
 </body>
                 </html>
