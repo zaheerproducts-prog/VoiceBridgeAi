@@ -590,7 +590,7 @@ select option { background: #0B1020; color: #F4F7FF; }
 <div class="chat-header-icons" style="display: flex; gap: 25px; align-items: center; padding-right: 10px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;">
     <span title="Video Call" onclick="joinCall(true)" style="cursor: pointer; font-size: 20px; padding: 10px;">📹</span>
     <span title="Voice Call" onclick="joinCall(false)" style="cursor: pointer; font-size: 20px; padding: 10px;">📞</span>
-    <span onclick="toggleMenu()" style="cursor: pointer; font-size: 24px; font-weight: bold; padding: 10px;">⋮</span>
+    <span onclick="toggleMenu()" style="cursor: pointer; font-size: 24px; font-weight: bold; padding: 5px; user-select: none; -webkit-tap-highlight-color: transparent;">⋮</span>
     </div>
 </div>
 
@@ -738,18 +738,32 @@ select option { background: #0B1020; color: #F4F7FF; }
         document.getElementById('mainNav').style.display = 'flex'; 
     }
     window.openProfile = function() { mainApp.style.display = 'none'; document.getElementById('profileScreen').style.display = 'flex'; };
-    window.closeProfile = function() { document.getElementById('profileScreen').style.display = 'none'; mainApp.style.display = 'flex'; };
+    window.closeProfile = function() { 
+    document.getElementById('profileScreen').style.display = 'none'; 
+    document.getElementById('authScreen').style.display = 'none'; // Force hide login
+    document.getElementById('mainApp').style.display = 'flex'; // Force show dashboard
+};
     
     window.saveProfile = async function() {
-        const user = auth.currentUser; if (!user) return;
-        const newName = document.getElementById('profileName').value;
-        const newLang = document.getElementById('profileNativeLang').value;
-        try {
-            await updateProfile(user, { displayName: newName });
-            await setDoc(doc(db, "users", user.uid), { fullName: newName, nativeLanguage: newLang, email: user.email }, { merge: true });
-            alert("Profile saved!"); closeProfile();
-        } catch (error) { alert("Error: " + error.message); }
-    };
+    const user = auth.currentUser; 
+    if (!user) return alert("You must be logged in.");
+    
+    const newName = document.getElementById('profileName').value;
+    const newLang = document.getElementById('profileNativeLang').value;
+    
+    try {
+        await updateProfile(user, { displayName: newName });
+        await setDoc(doc(db, "users", user.uid), { 
+            fullName: newName, 
+            nativeLanguage: newLang, 
+            email: user.email 
+        }, { merge: true });
+        alert("Profile saved successfully!");
+        closeProfile();
+    } catch (error) { 
+        alert("Error saving profile: " + error.message); 
+    }
+};
 
     // --- 6. CHAT LOGIC & TRANSLATION ---
     const messagesRef = collection(db, "messages");
@@ -808,7 +822,18 @@ select option { background: #0B1020; color: #F4F7FF; }
         rec.onend = () => { micBtn.classList.remove('listening'); rec.stop(); };
         rec.onerror = () => { micBtn.classList.remove('listening'); rec.stop(); };
     }
-
+// --- SWAP LANGUAGE LOGIC ---
+const swapBtn = document.querySelector('.swap-btn');
+if (swapBtn) {
+    swapBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        const a = document.getElementById('langA');
+        const b = document.getElementById('langB');
+        const temp = a.value;
+        a.value = b.value;
+        b.value = temp;
+    });
+}
     // --- 7. MENU & TOAST ---
     window.toggleMenu = function() {
         const menu = document.getElementById('chatMenu');
@@ -862,14 +887,26 @@ select option { background: #0B1020; color: #F4F7FF; }
     };
 
     window.leaveCall = async function() {
-        if (rtcClient) {
-            const localTracks = rtcClient.localTracks;
-            if (localTracks) { localTracks.forEach(track => { track.stop(); track.close(); }); }
-            await rtcClient.leave(); rtcClient = null;
+    if (rtcClient) {
+        // 1. Unpublish and stop all local tracks
+        const localTracks = rtcClient.localTracks;
+        if (localTracks) {
+            await rtcClient.unpublish();
+            localTracks.forEach(track => {
+                track.stop();
+                track.close();
+            });
         }
-        document.getElementById('callScreen').style.display = 'none';
-        document.getElementById('localVideo').innerHTML = ''; document.getElementById('remoteVideo').innerHTML = '';
-    };
+        // 2. Leave the channel
+        await rtcClient.leave();
+        rtcClient = null;
+    }
+    
+    // 3. Hide call screen
+    document.getElementById('callScreen').style.display = 'none';
+    document.getElementById('localVideo').innerHTML = '';
+    document.getElementById('remoteVideo').innerHTML = '';
+};
 
     // --- 9. NEW TRANSLATION SCREEN ---
     window.openNewTranslation = function() { document.getElementById('mainApp').style.display = 'none'; document.getElementById('newTranslationScreen').style.display = 'flex'; };
