@@ -738,18 +738,36 @@ select option { background: #0B1020; color: #F4F7FF; }
         document.getElementById('mainNav').style.display = 'flex'; 
     }
     window.openProfile = function() { mainApp.style.display = 'none'; document.getElementById('profileScreen').style.display = 'flex'; };
-    window.closeProfile = function() { document.getElementById('profileScreen').style.display = 'none'; mainApp.style.display = 'flex'; };
+   window.closeProfile = function() {
+    document.getElementById('profileScreen').style.display = 'none';
+    document.getElementById('authScreen').style.display = 'none'; // Hide login
+    document.getElementById('mainApp').style.display = 'flex'; // Show dashboard
+};
     
     window.saveProfile = async function() {
-        const user = auth.currentUser; if (!user) return;
-        const newName = document.getElementById('profileName').value;
-        const newLang = document.getElementById('profileNativeLang').value;
-        try {
-            await updateProfile(user, { displayName: newName });
-            await setDoc(doc(db, "users", user.uid), { fullName: newName, nativeLanguage: newLang, email: user.email }, { merge: true });
-            alert("Profile saved!"); closeProfile();
-        } catch (error) { alert("Error: " + error.message); }
-    };
+    const user = auth.currentUser;
+    if (!user) return alert("You must be logged in.");
+
+    const newName = document.getElementById('profileName').value;
+    const newLang = document.getElementById('profileNativeLang').value;
+
+    try {
+        // Save name to Firebase Auth
+        await updateProfile(user, { displayName: newName });
+        
+        // Save details to Firestore Database
+        await setDoc(doc(db, "users", user.uid), { 
+            fullName: newName, 
+            nativeLanguage: newLang, 
+            email: user.email 
+        }, { merge: true });
+        
+        alert("Profile saved successfully!");
+        closeProfile();
+    } catch (error) { 
+        alert("Error saving profile: " + error.message); 
+    }
+};
 
     // --- 6. CHAT LOGIC ---
     const messagesRef = collection(db, "messages");
@@ -857,13 +875,22 @@ if (window.SpeechRecognition || window.webkitSpeechRecognition) {
     });
     
     rec.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        textInput.value = transcript;
-        sendBtn.click(); // Automatically send the voice message
-    };
-    rec.onend = () => micBtn.classList.remove('listening');
-    rec.onerror = () => micBtn.classList.remove('listening');
-}
+    const transcript = event.results[0][0].transcript;
+    textInput.value = transcript;
+    sendBtn.click(); // Automatically send
+    rec.stop(); // Force stop the mic
+};
+
+rec.onend = () => {
+    micBtn.classList.remove('listening');
+    rec.stop(); // Safety net to ensure mic is off
+};
+
+rec.onerror = () => {
+    micBtn.classList.remove('listening');
+    rec.stop();
+};
+    
     // --- 9. SEND MESSAGE LOGIC ---
 sendBtn.addEventListener('click', async () => {
     const text = textInput.value.trim();
@@ -970,17 +997,18 @@ document.querySelector('.swap-btn').addEventListener('click', () => {
 let rtcClient = null;
 
 window.joinCall = async function(withVideo) {
-    // Ask for permission first
+    // 1. Ask for hardware permissions first
     try {
         await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo });
     } catch (e) {
-        alert("Please allow camera/microphone permissions.");
+        alert("Please allow camera/microphone permissions to make a call.");
         return;
     }
 
+    // 2. Show the call screen
     document.getElementById('callScreen').style.display = 'flex';
     
-    // Show/Hide UI based on call type
+    // 3. Toggle UI based on Audio vs Video
     const audioUI = document.getElementById('audioCallUI');
     const remoteVideo = document.getElementById('remoteVideo');
     const localVideo = document.getElementById('localVideo');
@@ -992,26 +1020,28 @@ window.joinCall = async function(withVideo) {
     } else {
         audioUI.style.display = 'flex';
         remoteVideo.style.display = 'none';
-        localVideo.style.display = 'none';
+        localVideo.style.display = 'none'; // Camera UI is hidden for audio
     }
 
-    // Initialize Agora
+    // 4. Initialize Agora
     rtcClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
 
     try {
-        // Fetch Token from Vercel
+        // Fetch Token
         const tokenResponse = await fetch(`https://voice-bridge-ai-zeta.vercel.app/token?channel=VoiceBridgeRoom&uid=0`);
         const tokenData = await tokenResponse.json();
 
         // Join Channel
         await rtcClient.join(AGORA_APP_ID, "VoiceBridgeRoom", tokenData.token, 0);
         
-        // Publish Tracks
+        // ONLY create video track if withVideo is TRUE
         if (withVideo) {
             const videoTrack = await AgoraRTC.createCameraVideoTrack();
             videoTrack.play('localVideo');
             await rtcClient.publish(videoTrack);
         }
+        
+        // Always create audio track
         const audioTrack = await AgoraRTC.createMicrophoneAudioTrack();
         await rtcClient.publish(audioTrack);
 
@@ -1023,7 +1053,7 @@ window.joinCall = async function(withVideo) {
 
 window.leaveCall = async function() {
     if (rtcClient) {
-        // Stop local tracks (turns off camera and mic)
+        // 1. Stop all local tracks (Camera & Mic)
         const localTracks = rtcClient.localTracks;
         if (localTracks) {
             localTracks.forEach(track => {
@@ -1031,11 +1061,13 @@ window.leaveCall = async function() {
                 track.close();
             });
         }
+        
+        // 2. Leave the channel and destroy the client
         await rtcClient.leave();
         rtcClient = null;
     }
     
-    // Hide the screen and clear video containers
+    // 3. Hide the call screen and clear the video elements
     document.getElementById('callScreen').style.display = 'none';
     document.getElementById('localVideo').innerHTML = '';
     document.getElementById('remoteVideo').innerHTML = '';
