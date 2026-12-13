@@ -732,12 +732,15 @@ select option { background: #0B1020; color: #F4F7FF; }
 
     // 5. NAVIGATION & PROFILE
     window.openChat = () => { 
-        document.getElementById('homeContainer').style.display = 'none'; 
-        document.getElementById('mainNav').style.display = 'none'; 
-        document.getElementById('chatScreen').style.display = 'flex'; 
-        loadChatMessages();
-        setTimeout(() => { chatContainer.scrollTop = chatContainer.scrollHeight; }, 300); 
-    }
+    document.getElementById('homeContainer').style.display = 'none'; 
+    document.getElementById('mainNav').style.display = 'none'; 
+    document.getElementById('chatScreen').style.display = 'flex'; 
+    loadChatMessages();
+    setTimeout(() => { 
+        const container = document.getElementById('chatContainer');
+        container.scrollTop = container.scrollHeight; 
+    }, 500); 
+}
 
     window.goHome = () => { 
         document.getElementById('chatScreen').style.display = 'none'; 
