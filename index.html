@@ -373,7 +373,7 @@ select option { background: #0B1020; color: #F4F7FF; }
 </head>
 <body>
 
-    <div class="app-container">
+    <div class="app-container" style="width: 100%; max-width: 480px; display: flex; flex-direction: column; height: 100dvh; background: transparent; position: relative; overflow: hidden; box-shadow: 0 0 50px rgba(0,0,0,0.5); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;">
         
         <!-- CALL SCREEN -->
 <div id="callScreen" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; flex-direction: column;">
@@ -575,7 +575,7 @@ select option { background: #0B1020; color: #F4F7FF; }
     
   
 <!-- CHAT SCREEN -->
-        <div id="chatScreen">
+        <div id="chatScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; overflow: hidden;">
             <div class="chat-header">
     <div class="chat-header-left">
         <span onclick="goHome()">←</span>
@@ -773,19 +773,24 @@ select option { background: #0B1020; color: #F4F7FF; }
     const messagesRef = collection(db, "messages");
 
     function loadChatMessages() {
-        chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">Loading...</div>';
-        onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
-            chatContainer.innerHTML = ''; 
-            if (!snapshot.empty) {
-                snapshot.forEach((doc) => renderMessage(doc.data()));
-                setTimeout(() => { chatContainer.scrollTop = chatContainer.scrollHeight; }, 100);
-            } else {
-                chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">No messages yet.</div>';
-            }
-        }, (error) => {
-            chatContainer.innerHTML = '<div style="color: #F87171; text-align: center;">Database error. Check internet.</div>';
-        });
-    }
+    chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">Loading...</div>';
+    
+    onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
+        chatContainer.innerHTML = ''; 
+        if (!snapshot.empty) {
+            snapshot.forEach((doc) => renderMessage(doc.data()));
+            
+            // Force scroll to the bottom after the messages are drawn
+            setTimeout(() => { 
+                chatContainer.scrollTop = chatContainer.scrollHeight; 
+            }, 500);
+        } else {
+            chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">No messages yet.</div>';
+        }
+    }, (error) => {
+        chatContainer.innerHTML = '<div style="color: #F87171; text-align: center;">Database error.</div>';
+    });
+}
 
     function renderMessage(data) {
         const msgDiv = document.createElement('div');
@@ -879,14 +884,31 @@ select option { background: #0B1020; color: #F4F7FF; }
     };
 
     window.leaveCall = async function() {
-        if (rtcClient) {
-            const localTracks = rtcClient.localTracks;
-            if (localTracks) { localTracks.forEach(track => { track.stop(); track.close(); }); }
-            await rtcClient.leave(); rtcClient = null;
+    if (rtcClient) {
+        // 1. Force unpublish and stop all local tracks
+        const localTracks = rtcClient.localTracks;
+        if (localTracks) {
+            localTracks.forEach(track => {
+                track.stop();
+                track.close();
+            });
         }
-        document.getElementById('callScreen').style.display = 'none';
-        document.getElementById('localVideo').innerHTML = ''; document.getElementById('remoteVideo').innerHTML = '';
-    };
+        try { await rtcClient.unpublish(); } catch(e) {}
+        
+        // 2. Leave the channel
+        await rtcClient.leave();
+        rtcClient = null;
+    }
+    
+    // 3. Clear the video screens and hide the overlay
+    document.getElementById('callScreen').style.display = 'none';
+    document.getElementById('localVideo').innerHTML = '';
+    document.getElementById('remoteVideo').innerHTML = '';
+    
+    // 4. Force the camera hardware to release
+    const videoElements = document.querySelectorAll('video');
+    videoElements.forEach(v => { v.srcObject = null; });
+};
 
     // --- NEW TRANSLATION ---
     window.openNewTranslation = function() { document.getElementById('mainApp').style.display = 'none'; document.getElementById('newTranslationScreen').style.display = 'flex'; };
