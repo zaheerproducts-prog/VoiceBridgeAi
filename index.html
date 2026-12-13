@@ -372,560 +372,320 @@ select option { background: #0B1020; color: #F4F7FF; }
 </style>
 </head>
 <body>
-
-    <div class="app-container" style="width: 100%; max-width: 480px; display: flex; flex-direction: column; height: 100dvh; background: transparent; position: relative; overflow: hidden; box-shadow: 0 0 50px rgba(0,0,0,0.5); user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;">
-     <!-- CHAT SCREEN -->
-        <div id="chatScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; overflow: hidden;">
-            <div class="chat-header">
-    <div class="chat-header-left">
-        <span onclick="goHome()">←</span>
-        <div class="chat-header-avatar">🌍</div>
-        <div>
-            <div class="chat-header-name">Global Translator</div>
-            <div class="chat-header-status">online</div>
-        </div>
-    </div>   
-        <!-- CALL SCREEN -->
-<div id="callScreen" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; flex-direction: column;">
-    <div class="call-container" style="width: 100%; height: 100%; position: relative; display: flex; justify-content: center; align-items: center;">
+    <div class="app-container">
         
-        <!-- Audio Call UI (Hidden by default) -->
-        <div id="audioCallUI" style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #F4F7FF;">
-            <div style="font-size: 80px; margin-bottom: 20px; animation: pulse 2s infinite;">👤</div>
-            <h2 style="font-size: 24px;">Audio Call</h2>
-            <p style="color: #9AA8C2; margin-top: 10px;">Connecting...</p>
-        </div>
-        
-        <!-- Video Call UI -->
-        <div id="remoteVideo" style="width: 100%; height: 100%; object-fit: cover; background: black;"></div>
-        <div id="localVideo" onclick="event.preventDefault(); event.stopPropagation(); this.style.width = this.style.width === '110px' ? '100%' : '110px'; this.style.height = this.style.height === '160px' ? '100%' : '160px'; this.style.bottom = this.style.bottom === '120px' ? '0' : '120px'; this.style.right = this.style.right === '20px' ? '0' : '20px'; this.style.zIndex = this.style.zIndex === '10' ? '999' : '10';"></div>
-    </div>
-    
-    <div class="call-controls" style="user-select: none; -webkit-tap-highlight-color: transparent;">
-        <button class="end-call-btn" onclick="leaveCall()" style="background: #F87171; color: white; border: none; border-radius: 50%; width: 65px; height: 65px; font-size: 28px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 20px rgba(248, 113, 113, 0.6);">📞</button>
-    </div>
-</div>
-
-<!-- AUTH SCREEN -->
-<div id="authScreen" style="display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 40px 30px; height: 100dvh; background: #0B1020; z-index: 50; overflow-y: auto;">
-    <div class="auth-header">
-        <div class="auth-logo">🌍</div>
-        <h1 class="auth-title">VoiceBridge AI</h1>
-        <p class="auth-subtitle">Connect across languages.</p>
-    </div>
-
-    <div class="auth-form">
-        <div id="authError" class="error-msg"></div>
-        
-        <div class="input-group" id="nameInputGroup" style="display: none;">
-            <label>Full Name</label>
-            <input type="text" id="nameInput" class="auth-input" placeholder="John Doe">
+        <!-- 1. CALL SCREEN -->
+        <div id="callScreen" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; flex-direction: column;">
+            <div class="call-container" style="width: 100%; height: 100%; position: relative; display: flex; justify-content: center; align-items: center;">
+                <div id="audioCallUI" style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #F4F7FF;">
+                    <div style="font-size: 80px; margin-bottom: 20px;">👤</div>
+                    <h2 style="font-size: 24px;">Audio Call</h2>
+                    <p style="color: #9AA8C2; margin-top: 10px;">Connecting...</p>
+                </div>
+                <div id="remoteVideo" style="width: 100%; height: 100%; object-fit: cover; background: black;"></div>
+                <div id="localVideo" style="position: absolute; bottom: 120px; right: 20px; width: 110px; height: 160px; border-radius: 12px; border: 2px solid #22D3EE; object-fit: cover; background: #333; z-index: 10; cursor: pointer;" onclick="toggleFullScreenVideo()"></div>
+            </div>
+            <div class="call-controls" style="position: absolute; bottom: 40px; width: 100%; display: flex; justify-content: center; z-index: 20;">
+                <button onclick="leaveCall()" style="background: #F87171; color: white; border: none; border-radius: 50%; width: 65px; height: 65px; font-size: 28px; cursor: pointer;">📞</button>
+            </div>
         </div>
 
-        <div class="input-group">
-            <label>Email Address</label>
-            <input type="email" id="emailInput" class="auth-input" placeholder="name@example.com">
+        <!-- 2. AUTH SCREEN -->
+        <div id="authScreen" style="display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 40px 30px; height: 100dvh; background: #0B1020; z-index: 50; overflow-y: auto;">
+            <div class="auth-header">
+                <div class="auth-logo">🌍</div>
+                <h1 class="auth-title">VoiceBridge AI</h1>
+                <p class="auth-subtitle">Connect across languages.</p>
+            </div>
+            <div class="auth-form">
+                <div id="authError" class="error-msg"></div>
+                <div class="input-group" id="nameInputGroup" style="display: none;">
+                    <label>Full Name</label>
+                    <input type="text" id="nameInput" class="auth-input" placeholder="John Doe">
+                </div>
+                <div class="input-group">
+                    <label>Email Address</label>
+                    <input type="email" id="emailInput" class="auth-input" placeholder="name@example.com">
+                </div>
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" id="passwordInput" class="auth-input" placeholder="••••••••">
+                </div>
+                <button id="authBtn" class="auth-btn">Login</button>
+                <div id="switchAuth" class="auth-switch">Don't have an account? Sign Up</div>
+            </div>
         </div>
 
-        <div class="input-group">
-            <label>Password</label>
-            <input type="password" id="passwordInput" class="auth-input" placeholder="••••••••">
+        <!-- 3. NEW TRANSLATION SCREEN -->
+        <div id="newTranslationScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; padding: 20px; z-index: 9999;">
+            <div style="display: flex; align-items: center; margin-bottom: 30px;">
+                <span onclick="closeNewTranslation()" style="font-size: 24px; color: #22D3EE; cursor: pointer; margin-right: 15px;">←</span>
+                <h2 style="color: #F4F7FF; font-size: 20px;">New Translation</h2>
+            </div>
+            <p style="color: #9AA8C2; margin-bottom: 20px;">Select languages to begin.</p>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <div>
+                    <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">My Language</label>
+                    <select id="newLangA" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
+                        <option value="en-US">English</option><option value="ur-PK">Urdu</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Other Person's Language</label>
+                    <select id="newLangB" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
+                        <option value="ur-PK">Urdu</option><option value="en-US">English</option>
+                    </select>
+                </div>
+            </div>
+            <button onclick="startNewChat()" style="width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 30px;">Start Translation</button>
         </div>
 
-        <button id="authBtn" class="auth-btn">Login</button>
-        
-        <button id="switchAuth" class="auth-switch" style="background: none; border: none; width: 100%; text-align: center; cursor: pointer;">Don't have an account? Sign Up</button>
-    </div>
-</div>
-
-      <!-- NEW TRANSLATION SCREEN -->
-<div id="newTranslationScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; padding: 20px; z-index: 9999;">
-    <div style="display: flex; align-items: center; margin-bottom: 30px;">
-        <span onclick="closeNewTranslation()" style="font-size: 24px; color: #22D3EE; cursor: pointer; margin-right: 15px;">←</span>
-        <h2 style="color: #F4F7FF; font-size: 20px;">New Translation</h2>
-    </div>
-    <p style="color: #9AA8C2; margin-bottom: 20px;">Select languages to begin your conversation.</p>
-    
-    <div style="display: flex; flex-direction: column; gap: 15px; margin-bottom: 30px;">
-        <div>
-            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">My Language</label>
-            <select id="newLangA" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
-    <option value="en-US">English</option>
-    <option value="ur-PK">Urdu</option>
-    <option value="ar-SA">Arabic</option>
-    <option value="es-ES">Spanish</option>
-    <option value="fr-FR">French</option>
-    <option value="zh-CN">Chinese</option>
-    <option value="ja-JP">Japanese</option>
-    <option value="hi-IN">Hindi</option>
-    <option value="bn-IN">Bengali</option>
-    <option value="ru-RU">Russian</option>
-    <option value="pt-BR">Portuguese</option>
-    <option value="de-DE">German</option>
-    <option value="id-ID">Indonesian</option>
-    <option value="tr-TR">Turkish</option>
-</select>
-        </div>
-        <div>
-            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Other Person's Language</label>
-            <select id="newLangB" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
-    <option value="en-US">Urdu</option>
-    <option value="ur-PK">English</option>
-    <option value="ar-SA">Arabic</option>
-    <option value="es-ES">Spanish</option>
-    <option value="fr-FR">French</option>
-    <option value="zh-CN">Chinese</option>
-    <option value="ja-JP">Japanese</option>
-    <option value="hi-IN">Hindi</option>
-    <option value="bn-IN">Bengali</option>
-    <option value="ru-RU">Russian</option>
-    <option value="pt-BR">Portuguese</option>
-    <option value="de-DE">German</option>
-    <option value="id-ID">Indonesian</option>
-    <option value="tr-TR">Turkish</option>
-</select>
-        </div>
-    </div>
-
-    <button onclick="startNewChat()" style="width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer;">Start Translation</button>
-</div>        
-
-
-<!-- USER PROFILE SCREEN -->
-<div id="profileScreen" style="display: none; flex-direction: column; height: 100dvh; background: #0B1020; padding: 20px; z-index: 9999; position: fixed; top: 0; left: 0; width: 100%; overflow-y: auto;">
-    <div style="display: flex; align-items: center; margin-bottom: 30px;">
-        <span onclick="closeProfile()" style="font-size: 24px; color: #22D3EE; cursor: pointer; margin-right: 15px;">←</span>
-        <h2 style="color: #F4F7FF; font-size: 20px;">My Profile</h2>
-    </div>
-
-    <div style="display: flex; flex-direction: column; gap: 15px;">
-        <div>
-            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Full Name</label>
-            <input type="text" id="profileName" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;" placeholder="Enter your name">
-        </div>
-        <div>
-            <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Native Language</label>
-            <select id="profileNativeLang" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
-    <option value="ur">Urdu</option>
-    <option value="en">English</option>
-    <option value="ar">Arabic</option>
-    <option value="es">Spanish</option>
-    <option value="fr">French</option>
-    <option value="zh">Chinese</option>
-    <option value="ja">Japanese</option>
-    <option value="hi">Hindi</option>
-    <option value="bn">Bengali</option>
-    <option value="ru">Russian</option>
-    <option value="pt">Portuguese</option>
-    <option value="de">German</option>
-    <option value="id">Indonesian</option>
-    <option value="tr">Turkish</option>
-</select>
-        </div>
-        
-        <button onclick="saveProfile()" style="width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px;">Save Profile</button>
-    </div>
-</div>
-        <!-- MAIN APP -->
-<div id="mainApp" style="display: none; flex-direction: column; height: 100dvh; overflow: hidden;">
-    <!-- Header -->
-    <div class="main-header">
-        <div style="display: flex; align-items: center; gap: 10px;">
-            <span style="font-size: 24px;">🌍</span>
-            <h1>VoiceBridge AI</h1>
-        </div>
-        <div class="header-icons">
-            <span onclick="logout()" style="font-size: 14px; color: #9AA8C2; display: flex; align-items: center; gap: 5px; cursor: pointer;">
-    <span onclick="openProfile()" style="cursor: pointer; font-size: 20px; margin-right: 15px;">👤</span>
-                Sign Out 🚪
-</span>
-        </div>
-    </div>
-    
-    <!-- Scrollable Content Area -->
-    <div id="homeContainer" style="display: flex; flex-direction: column; flex: 1; overflow-y: auto;">
-        <!-- Welcome Section -->
-        <div class="welcome-section">
-            <h2>Your Conversations</h2>
-            <p>Connect across languages</p>
-        </div>
-
-        <!-- New Translation Button -->
-        <button class="new-translation-btn" onclick="openNewTranslation()">
-            <span>+</span> New Translation
-        </button>
-
-        <!-- Recent Conversations List -->
-        <div id="chatsTab" class="screen active" style="padding: 0 20px 20px 20px;">
-            <div class="chat-list-item" onclick="openChat()">
-                <div class="avatar">🌍</div>
-                <div class="item-info">
-                    <div class="item-name">
-                        Global Translator 
-                        <span class="item-time" id="lastMessageTime">Now</span>
+        <!-- 4. MAIN APP (DASHBOARD) -->
+        <div id="mainApp" style="display: none; flex-direction: column; height: 100dvh; overflow: hidden;">
+            <div class="main-header">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 24px;">🌍</span>
+                    <h1>VoiceBridge AI</h1>
+                </div>
+                <div class="header-icons">
+                    <span onclick="openProfile()" style="cursor: pointer; font-size: 20px; margin-right: 15px;">👤</span>
+                    <span onclick="logout()" style="font-size: 14px; color: #9AA8C2; cursor: pointer;">Sign Out 🚪</span>
+                </div>
+            </div>
+            <div id="homeContainer" style="display: flex; flex-direction: column; flex: 1; overflow-y: auto; padding-bottom: 80px;">
+                <div class="welcome-section" style="padding: 20px;">
+                    <h2 style="color: white; font-size: 24px;">Your Conversations</h2>
+                    <p style="color: #9AA8C2;">Connect across languages</p>
+                </div>
+                <button class="new-translation-btn" onclick="openNewTranslation()" style="margin: 0 20px 20px 20px; padding: 14px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;">+ New Translation</button>
+                
+                <div id="chatsTab" style="padding: 0 20px;">
+                    <div class="chat-list-item" onclick="openChat()" style="display: flex; align-items: center; padding: 15px; background: #151D30; border-radius: 16px; cursor: pointer;">
+                        <div class="avatar" style="width: 55px; height: 55px; background: #202B3E; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 24px; margin-right: 15px; color: #22D3EE;">🌍</div>
+                        <div style="flex: 1;">
+                            <div style="color: white; font-weight: bold; font-size: 17px;">Global Translator</div>
+                            <div style="color: #9AA8C2; font-size: 14px;">Tap to start translating...</div>
+                        </div>
                     </div>
-                    <div class="item-preview" id="lastMessagePreview">Tap to start translating...</div>
-                    <div class="item-lang-pair">English ⇄ Urdu</div>
                 </div>
             </div>
-        </div>
-        <!-- Bottom Navigation (Footer) -->
-<div class="bottom-nav" id="mainNav" style="display: flex;">
-    <div class="nav-item active" onclick="switchTab('chats')">
-        <div class="nav-icon">💬</div>
-        <div class="nav-text">Chats</div>
-    </div>
-    <div class="nav-item" onclick="switchTab('calls')">
-        <div class="nav-icon">📞</div>
-        <div class="nav-text">Calls</div>
-    </div>
-</div>
-    </div>
-
-    
-  
-
-    
-    <!-- The buttons now call the function -->
-<div class="chat-header-icons" style="display: flex; gap: 25px; align-items: center; padding-right: 10px; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;"></div>
-    <span title="Video Call" onclick="joinCall(true)" style="cursor: pointer; font-size: 20px; padding: 10px;">📹</span>
-    <span title="Voice Call" onclick="joinCall(false)" style="cursor: pointer; font-size: 20px; padding: 10px;">📞</span>
-    <span onclick="toggleMenu()" style="cursor: pointer; font-size: 24px; font-weight: bold; padding: 5px; user-select: none; -webkit-tap-highlight-color: transparent;">⋮</span>
-    </div>
-</div>
-
-<!-- Chat Settings Dropdown Menu -->
-<div id="chatMenu" style="display: none; position: absolute; top: 60px; right: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; padding: 10px 0; z-index: 1000; box-shadow: 0 4px 15px rgba(0,0,0,0.5); width: 200px;">
-    <div class="menu-item" onclick="showToast('Contact details coming soon!')">View Contact</div>
-    <div class="menu-item" onclick="showToast('Search coming soon!')">Search</div>
-    <div class="menu-item" onclick="showToast('Media links coming soon!')">Media, links, and docs</div>
-    <div class="menu-item" onclick="showToast('Notifications muted!')">Mute Notifications</div>
-    <div class="menu-item" onclick="showToast('Disappearing messages coming soon!')">Disappearing Messages</div>
-    <div class="menu-item" onclick="clearChat()">Clear Chat</div>
-    <div class="menu-item" onclick="showToast('Group creation coming soon!')">New Group</div>
-</div>
-
-        <div class="lang-bar">
-    <div class="lang-box">
-        <select id="langA">
-            <option value="en-US">English</option>
-            <option value="ur-PK">Urdu</option>
-            <option value="ar-SA">Arabic</option>
-            <option value="es-ES">Spanish</option>
-            <option value="fr-FR">French</option>
-            <option value="zh-CN">Chinese</option>
-            <option value="ja-JP">Japanese</option>
-            <option value="hi-IN">Hindi</option>
-            <option value="bn-IN">Bengali</option>
-            <option value="ru-RU">Russian</option>
-            <option value="pt-BR">Portuguese</option>
-            <option value="de-DE">German</option>
-            <option value="id-ID">Indonesian</option>
-            <option value="tr-TR">Turkish</option>
-        </select>
-    </div>
-    <button class="swap-btn" onclick="swapLanguages()">⇄</button>
-    <div class="lang-box">
-        <select id="langB">
-            <option value="ur-PK">Urdu</option>
-            <option value="en-US">English</option>
-            <option value="ar-SA">Arabic</option>
-            <option value="es-ES">Spanish</option>
-            <option value="fr-FR">French</option>
-            <option value="zh-CN">Chinese</option>
-            <option value="ja-JP">Japanese</option>
-            <option value="hi-IN">Hindi</option>
-            <option value="bn-IN">Bengali</option>
-            <option value="ru-RU">Russian</option>
-            <option value="pt-BR">Portuguese</option>
-            <option value="de-DE">German</option>
-            <option value="id-ID">Indonesian</option>
-            <option value="tr-TR">Turkish</option>
-        </select>
-    </div>
-</div>
-
-            <div class="chat-container" id="chatContainer"></div>
-
-            <div class="bottom-bar" style="user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent;">
-                <div class="input-wrapper">
-                    <textarea id="textInput" placeholder="Message..." rows="1"></textarea>
-                    <button class="mic-btn" id="micBtn" style="user-select: none; -webkit-tap-highlight-color: transparent;">🎤</button>
-                </div>
-                <button class="send-btn" id="sendBtn" style="user-select: none; -webkit-tap-highlight-color: transparent;">➤</button>
+            <div class="bottom-nav" id="mainNav" style="display: flex; position: fixed; bottom: 0; left: 0; width: 100%; background: #0B1220; border-top: 1px solid #29364B; z-index: 100;">
+                <div class="nav-item active" style="flex: 1; text-align: center; padding: 10px; color: #22D3EE;">💬 Chats</div>
+                <div class="nav-item" style="flex: 1; text-align: center; padding: 10px; color: #9AA8C2;">📞 Calls</div>
             </div>
         </div>
+
+        <!-- 5. PROFILE SCREEN -->
+        <div id="profileScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; padding: 20px; z-index: 9999;">
+            <div style="display: flex; align-items: center; margin-bottom: 30px;">
+                <span onclick="closeProfile()" style="font-size: 24px; color: #22D3EE; cursor: pointer; margin-right: 15px;">←</span>
+                <h2 style="color: #F4F7FF; font-size: 20px;">My Profile</h2>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+                <div>
+                    <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Full Name</label>
+                    <input type="text" id="profileName" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
+                </div>
+                <div>
+                    <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Native Language</label>
+                    <select id="profileNativeLang" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
+                        <option value="ur">Urdu</option><option value="en">English</option>
+                    </select>
+                </div>
+                <button onclick="saveProfile()" style="width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 20px;">Save Profile</button>
+            </div>
+        </div>
+
+        <!-- 6. CHAT SCREEN -->
+        <div id="chatScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; overflow: hidden;">
+            <div class="chat-header" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(10, 15, 28, 0.8); border-bottom: 1px solid #29364B;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span onclick="goHome()" style="font-size: 24px; color: #22D3EE; cursor: pointer;">←</span>
+                    <div style="color: white; font-weight: bold;">Global Translator</div>
+                </div>
+                <div style="display: flex; gap: 20px; color: #22D3EE; font-size: 20px;">
+                    <span onclick="joinCall(true)" style="cursor: pointer;">📹</span>
+                    <span onclick="joinCall(false)" style="cursor: pointer;">📞</span>
+                </div>
+            </div>
+            <div class="lang-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #151D30; border-bottom: 1px solid #29364B;">
+                <select id="langA" style="width: 42%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white;"><option value="en-US">English</option><option value="ur-PK">Urdu</option></select>
+                <span style="color: #22D3EE; font-size: 20px; cursor: pointer;" onclick="swapLanguages()">⇄</span>
+                <select id="langB" style="width: 42%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white;"><option value="ur-PK">Urdu</option><option value="en-US">English</option></select>
+            </div>
+            <div id="chatContainer" style="flex: 1; min-height: 0; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;"></div>
+            <div class="bottom-bar" style="display: flex; background: #151D30; padding: 10px; gap: 8px; align-items: center; border-top: 1px solid #29364B;">
+                <input type="text" id="textInput" placeholder="Message..." style="flex: 1; padding: 12px; border: 1px solid #29364B; border-radius: 20px; background: #0B1020; color: white; outline: none;">
+                <button id="micBtn" style="background: none; border: none; font-size: 22px; color: #22D3EE; cursor: pointer;">🎤</button>
+                <button id="sendBtn" style="background: #00BFA6; color: white; border: none; border-radius: 50%; width: 45px; height: 45px; font-size: 18px; cursor: pointer;">➤</button>
+            </div>
+        </div>
+
     </div>
 
-<script type="module">
-    // 1. IMPORTS (Using exact versions)
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-    import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
-    import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, doc, setDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, onAuthStateChanged, signOut, updateProfile } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 
-    // 2. CONFIG
-    const firebaseConfig = {
-        apiKey: "AIzaSyDywymuYlmjORVyBVkyHPl-f6T7WMOi3t4",
-        authDomain: "voicebridgeai-92e90.firebaseapp.com",
-        projectId: "voicebridgeai-92e90",
-        storageBucket: "voicebridgeai-92e90.firebasestorage.app",
-        messagingSenderId: "225228601263",
-        appId: "1:225228601263:web:96cc6160b884f5f5f6e15a"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const auth = getAuth(app);
-    const AGORA_APP_ID = "f12901bdf46f4113b38294f26f518c15"; 
-
-    // 3. DOM ELEMENTS
-    const authScreen = document.getElementById('authScreen');
-    const mainApp = document.getElementById('mainApp');
-    const emailInput = document.getElementById('emailInput');
-    const passwordInput = document.getElementById('passwordInput');
-    const authBtn = document.getElementById('authBtn');
-    const switchAuth = document.getElementById('switchAuth');
-    const authError = document.getElementById('authError');
-    const nameInputGroup = document.getElementById('nameInputGroup');
-    const chatContainer = document.getElementById('chatContainer');
-    const textInput = document.getElementById('textInput');
-    const sendBtn = document.getElementById('sendBtn');
-    const micBtn = document.getElementById('micBtn');
-
-    // 4. AUTH LOGIC
-    let isLoginMode = true;
-
-    switchAuth.addEventListener('click', (e) => {
-        e.preventDefault();
-        isLoginMode = !isLoginMode;
-        authBtn.innerText = isLoginMode ? "Login" : "Sign Up";
-        switchAuth.innerText = isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Login";
-        authError.style.display = 'none';
-        if(nameInputGroup) nameInputGroup.style.display = isLoginMode ? 'none' : 'block';
-    });
-
-    authBtn.addEventListener('click', async (e) => {
-        e.preventDefault();
-        authError.style.display = 'none';
-        const email = emailInput.value;
-        const password = passwordInput.value;
-        if (!email || !password) { authError.innerText = "Enter email & password."; authError.style.display = 'block'; return; }
-        try {
-            if (isLoginMode) await signInWithEmailAndPassword(auth, email, password);
-            else await createUserWithEmailAndPassword(auth, email, password);
-        } catch (error) { authError.innerText = error.message; authError.style.display = 'block'; }
-    });
-
-    onAuthStateChanged(auth, (user) => {
-        if (user) { 
-            authScreen.style.display = 'none'; 
-            mainApp.style.display = 'flex'; 
-            // Load profile data into profile screen when logged in
-            document.getElementById('profileName').value = user.displayName || '';
-        } else { 
-            authScreen.style.display = 'flex'; 
-            mainApp.style.display = 'none'; 
-        }
-    });
-
-    window.logout = () => signOut(auth);
-
-    // 5. NAVIGATION & PROFILE
-    window.openChat = () => { 
-    document.getElementById('homeContainer').style.display = 'none'; 
-    document.getElementById('mainNav').style.display = 'none'; 
-    document.getElementById('chatScreen').style.display = 'flex'; 
-    loadChatMessages();
-    setTimeout(() => { 
-        const container = document.getElementById('chatContainer');
-        container.scrollTop = container.scrollHeight; 
-    }, 500); 
-}
-
-    window.goHome = () => { 
-        document.getElementById('chatScreen').style.display = 'none'; 
-        mainApp.style.display = 'flex'; 
-        document.getElementById('homeContainer').style.display = 'flex'; 
-        document.getElementById('mainNav').style.display = 'flex'; 
-    }
-
-    window.openProfile = function() { 
-        mainApp.style.display = 'none'; 
-        document.getElementById('profileScreen').style.display = 'flex'; 
-    };
-
-    window.closeProfile = function() { 
-        document.getElementById('profileScreen').style.display = 'none'; 
-        mainApp.style.display = 'flex'; 
-    };
-
-    window.saveProfile = async function() {
-        const user = auth.currentUser; 
-        if (!user) return alert("You must be logged in.");
-        const newName = document.getElementById('profileName').value;
-        const newLang = document.getElementById('profileNativeLang').value;
-        try {
-            await updateProfile(user, { displayName: newName });
-            await setDoc(doc(db, "users", user.uid), { fullName: newName, nativeLanguage: newLang, email: user.email }, { merge: true });
-            alert("Profile saved!");
-            closeProfile();
-        } catch (error) { alert("Error saving: " + error.message); }
-    };
-
-    // 6. CHAT LOGIC
-    const messagesRef = collection(db, "messages");
-
-    function loadChatMessages() {
-    chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">Loading...</div>';
-    
-    onSnapshot(query(messagesRef, orderBy("timestamp")), (snapshot) => {
-        chatContainer.innerHTML = ''; 
-        if (!snapshot.empty) {
-            snapshot.forEach((doc) => renderMessage(doc.data()));
-            
-            // Force scroll to the bottom after the messages are drawn
-            setTimeout(() => { 
-                chatContainer.scrollTop = chatContainer.scrollHeight; 
-            }, 500);
-        } else {
-            chatContainer.innerHTML = '<div style="text-align: center; color: #9AA8C2; margin-top: 50px;">No messages yet.</div>';
-        }
-    }, (error) => {
-        chatContainer.innerHTML = '<div style="color: #F87171; text-align: center;">Database error.</div>';
-    });
-}
-
-    function renderMessage(data) {
-        const msgDiv = document.createElement('div');
-        msgDiv.className = data.sender === 'A' ? 'message msg-a' : 'message msg-b';
-        msgDiv.innerHTML = `
-            <div class="original">${data.original || ''}</div>
-            <div class="translated">${data.translated || ''}</div>
-            <div class="msg-meta"><span>${data.time || ''}</span><span class="checkmark read">✓✓</span></div>
-        `;
-        chatContainer.appendChild(msgDiv);
-    }
-
-    sendBtn.addEventListener('click', async () => {
-        const text = textInput.value.trim();
-        if (!text) return;
-        textInput.value = '';
-        try {
-            const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${document.getElementById('langA').value.split('-')[0]}|${document.getElementById('langB').value.split('-')[0]}`);
-            const data = await res.json();
-            const translated = data.responseData.translatedText;
-            await addDoc(messagesRef, { sender: 'A', original: text, translated: translated, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), timestamp: Date.now() });
-            const utterance = new SpeechSynthesisUtterance(translated);
-            utterance.lang = document.getElementById('langB').value;
-            window.speechSynthesis.speak(utterance);
-        } catch (error) { alert("Translation failed."); }
-    });
-
-    // Mic Logic
-    if (window.SpeechRecognition || window.webkitSpeechRecognition) {
-        const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-        rec.continuous = false; rec.interimResults = false;
-        micBtn.addEventListener('click', (e) => {
-            e.preventDefault(); e.stopPropagation();
-            rec.lang = document.getElementById('langA').value;
-            try { rec.start(); micBtn.classList.add('listening'); } catch(e) {}
-        });
-        rec.onresult = (event) => {
-            textInput.value = event.results[0][0].transcript;
-            sendBtn.click(); rec.stop();
+        const firebaseConfig = {
+            apiKey: "AIzaSyDywymuYlmjORVyBVkyHPl-f6T7WMOi3t4",
+            authDomain: "voicebridgeai-92e90.firebaseapp.com",
+            projectId: "voicebridgeai-92e90",
+            storageBucket: "voicebridgeai-92e90.firebasestorage.app",
+            messagingSenderId: "225228601263",
+            appId: "1:225228601263:web:96cc6160b884f5f5f6e15a"
         };
-        rec.onend = () => { micBtn.classList.remove('listening'); rec.stop(); };
-        rec.onerror = () => { micBtn.classList.remove('listening'); rec.stop(); };
-    }
 
-    // 7. MENU & CALLS
-    window.toggleMenu = function() {
-        const menu = document.getElementById('chatMenu');
-        if (menu) menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
-    };
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+        const AGORA_APP_ID = "f12901bdf46f4113b38294f26f518c15"; 
 
-    document.addEventListener('click', function(event) {
-        const menu = document.getElementById('chatMenu');
-        const menuBtn = document.querySelector('.chat-header-icons span:last-child');
-        if (menu && menuBtn && !menu.contains(event.target) && !menuBtn.contains(event.target)) { 
-            menu.style.display = 'none'; 
-        }
-    });
+        let isLoginMode = true;
+        let rtcClient = null;
 
-    // Swap Languages
-    document.querySelector('.swap-btn').addEventListener('click', (e) => {
-        e.preventDefault();
-        const a = document.getElementById('langA');
-        const b = document.getElementById('langB');
-        const temp = a.value; a.value = b.value; b.value = temp;
-    });
+        // Auth Logic
+        document.getElementById('switchAuth').addEventListener('click', (e) => {
+            e.preventDefault();
+            isLoginMode = !isLoginMode;
+            document.getElementById('authBtn').innerText = isLoginMode ? "Login" : "Sign Up";
+            document.getElementById('switchAuth').innerText = isLoginMode ? "Don't have an account? Sign Up" : "Already have an account? Login";
+            document.getElementById('nameInputGroup').style.display = isLoginMode ? 'none' : 'block';
+        });
 
-    // Agora Calls
-    let rtcClient = null;
+        document.getElementById('authBtn').addEventListener('click', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('emailInput').value;
+            const password = document.getElementById('passwordInput').value;
+            const err = document.getElementById('authError');
+            err.style.display = 'none';
+            try {
+                if (isLoginMode) await signInWithEmailAndPassword(auth, email, password);
+                else await createUserWithEmailAndPassword(auth, email, password);
+            } catch (error) { err.innerText = error.message; err.style.display = 'block'; }
+        });
 
-    window.joinCall = async function(withVideo) {
-        try { await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo }); } catch (e) { alert("Allow permissions"); return; }
-        document.getElementById('callScreen').style.display = 'flex';
-        
-        const audioUI = document.getElementById('audioCallUI'); const remoteVideo = document.getElementById('remoteVideo'); const localVideo = document.getElementById('localVideo');
-        if (withVideo) { audioUI.style.display = 'none'; remoteVideo.style.display = 'block'; localVideo.style.display = 'block'; } 
-        else { audioUI.style.display = 'flex'; remoteVideo.style.display = 'none'; localVideo.style.display = 'none'; }
-
-        rtcClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
-
-        try {
-            const tokenResponse = await fetch(`https://voice-bridge-ai-zeta.vercel.app/token?channel=VoiceBridgeRoom&uid=0`);
-            const tokenData = await tokenResponse.json();
-            await rtcClient.join(AGORA_APP_ID, "VoiceBridgeRoom", tokenData.token, 0);
-            
-            if (withVideo) {
-                const videoTrack = await AgoraRTC.createCameraVideoTrack();
-                videoTrack.play('localVideo'); await rtcClient.publish(videoTrack);
+        onAuthStateChanged(auth, (user) => {
+            if (user) { 
+                document.getElementById('authScreen').style.display = 'none'; 
+                document.getElementById('mainApp').style.display = 'flex'; 
+                document.getElementById('profileName').value = user.displayName || '';
+            } else { 
+                document.getElementById('authScreen').style.display = 'flex'; 
+                document.getElementById('mainApp').style.display = 'none'; 
             }
-            const audioTrack = await AgoraRTC.createMicrophoneAudioTrack(); await rtcClient.publish(audioTrack);
-        } catch (error) { alert("Call failed: " + error.message); window.leaveCall(); }
-    };
+        });
 
-    window.leaveCall = async function() {
-    if (rtcClient) {
-        // 1. Force unpublish and stop all local tracks
-        const localTracks = rtcClient.localTracks;
-        if (localTracks) {
-            localTracks.forEach(track => {
-                track.stop();
-                track.close();
+        window.logout = () => signOut(auth);
+
+        // Navigation
+        window.openChat = () => { document.getElementById('mainApp').style.display = 'none'; document.getElementById('chatScreen').style.display = 'flex'; loadMessages(); };
+        window.goHome = () => { document.getElementById('chatScreen').style.display = 'none'; document.getElementById('mainApp').style.display = 'flex'; };
+        window.openProfile = () => { document.getElementById('mainApp').style.display = 'none'; document.getElementById('profileScreen').style.display = 'flex'; };
+        window.closeProfile = () => { document.getElementById('profileScreen').style.display = 'none'; document.getElementById('mainApp').style.display = 'flex'; };
+        window.openNewTranslation = () => { document.getElementById('mainApp').style.display = 'none'; document.getElementById('newTranslationScreen').style.display = 'flex'; };
+        window.closeNewTranslation = () => { document.getElementById('newTranslationScreen').style.display = 'none'; document.getElementById('mainApp').style.display = 'flex'; };
+        
+        window.startNewChat = () => {
+            document.getElementById('langA').value = document.getElementById('newLangA').value;
+            document.getElementById('langB').value = document.getElementById('newLangB').value;
+            document.getElementById('newTranslationScreen').style.display = 'none';
+            document.getElementById('chatScreen').style.display = 'flex';
+            loadMessages();
+        };
+
+        window.swapLanguages = () => {
+            const a = document.getElementById('langA'); const b = document.getElementById('langB');
+            const temp = a.value; a.value = b.value; b.value = temp;
+        };
+
+        // Profile Save
+        window.saveProfile = async () => {
+            const user = auth.currentUser; if (!user) return alert("Not logged in");
+            const name = document.getElementById('profileName').value;
+            const lang = document.getElementById('profileNativeLang').value;
+            try {
+                await updateProfile(user, { displayName: name });
+                await setDoc(doc(db, "users", user.uid), { fullName: name, nativeLanguage: lang }, { merge: true });
+                alert("Saved!"); closeProfile();
+            } catch (e) { alert(e.message); }
+        };
+
+        // Chat Logic
+        const messagesRef = collection(db, "messages");
+        function loadMessages() {
+            const container = document.getElementById('chatContainer');
+            container.innerHTML = '<div style="color: white; text-align: center;">Loading...</div>';
+            onSnapshot(query(messagesRef, orderBy("timestamp")), (snap) => {
+                container.innerHTML = '';
+                if(snap.empty) container.innerHTML = '<div style="color: white; text-align: center;">No messages.</div>';
+                snap.forEach(d => {
+                    const div = document.createElement('div');
+                    div.style = "padding: 10px; background: #151D30; border-radius: 10px; color: white; margin-bottom: 5px;";
+                    div.innerHTML = `<div style="color: #9AA8C2; font-size: 12px;">${d.data().original}</div><div>${d.data().translated}</div>`;
+                    container.appendChild(div);
+                });
+                container.scrollTop = container.scrollHeight;
             });
         }
-        try { await rtcClient.unpublish(); } catch(e) {}
-        
-        // 2. Leave the channel
-        await rtcClient.leave();
-        rtcClient = null;
-    }
-    
-    // 3. Clear the video screens and hide the overlay
-    document.getElementById('callScreen').style.display = 'none';
-    document.getElementById('localVideo').innerHTML = '';
-    document.getElementById('remoteVideo').innerHTML = '';
-    
-    // 4. Force the camera hardware to release
-    const videoElements = document.querySelectorAll('video');
-    videoElements.forEach(v => { v.srcObject = null; });
-};
 
-    // --- NEW TRANSLATION ---
-    window.openNewTranslation = function() { document.getElementById('mainApp').style.display = 'none'; document.getElementById('newTranslationScreen').style.display = 'flex'; };
-    window.closeNewTranslation = function() { document.getElementById('newTranslationScreen').style.display = 'none'; document.getElementById('mainApp').style.display = 'flex'; };
-    window.startNewChat = function() {
-        const a = document.getElementById('newLangA').value; const b = document.getElementById('newLangB').value;
-        document.getElementById('langA').value = a; document.getElementById('langB').value = b;
-        document.getElementById('newTranslationScreen').style.display = 'none';
-        document.getElementById('mainApp').style.display = 'flex';
-        document.getElementById('homeContainer').style.display = 'none';
-        document.getElementById('mainNav').style.display = 'none';
-        document.getElementById('chatScreen').style.display = 'flex';
-        loadChatMessages();
-    };
-</script>
+        document.getElementById('sendBtn').addEventListener('click', async () => {
+            const text = document.getElementById('textInput').value;
+            if(!text) return;
+            document.getElementById('textInput').value = '';
+            try {
+                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${document.getElementById('langA').value.split('-')[0]}|${document.getElementById('langB').value.split('-')[0]}`);
+                const data = await res.json();
+                const translated = data.responseData.translatedText;
+                await addDoc(messagesRef, { original: text, translated: translated, timestamp: Date.now() });
+                speak(translated, document.getElementById('langB').value);
+            } catch(e) { alert("Error translating"); }
+        });
+
+        // Mic
+        if (window.SpeechRecognition || window.webkitSpeechRecognition) {
+            const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            document.getElementById('micBtn').addEventListener('click', () => {
+                rec.lang = document.getElementById('langA').value;
+                rec.start();
+            });
+            rec.onresult = (e) => {
+                document.getElementById('textInput').value = e.results[0][0].transcript;
+                document.getElementById('sendBtn').click();
+            };
+        }
+
+        function speak(text, lang) {
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = lang;
+            window.speechSynthesis.speak(u);
+        }
+
+        // Agora
+        window.joinCall = async (withVideo) => {
+            try { await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo }); } catch (e) { return alert("Allow permissions"); }
+            document.getElementById('callScreen').style.display = 'flex';
+            rtcClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+            try {
+                const tokenRes = await fetch(`https://voice-bridge-ai-zeta.vercel.app/token?channel=VoiceBridgeRoom&uid=0`);
+                const tokenData = await tokenRes.json();
+                await rtcClient.join(AGORA_APP_ID, "VoiceBridgeRoom", tokenData.token, 0);
+                if(withVideo) {
+                    const vTrack = await AgoraRTC.createCameraVideoTrack(); vTrack.play('localVideo'); await rtcClient.publish(vTrack);
+                }
+                const aTrack = await AgoraRTC.createMicrophoneAudioTrack(); await rtcClient.publish(aTrack);
+            } catch(e) { alert(e.message); leaveCall(); }
+        };
+
+        window.leaveCall = async () => {
+            if(rtcClient) {
+                const tracks = rtcClient.localTracks;
+                if(tracks) tracks.forEach(t => { t.stop(); t.close(); });
+                await rtcClient.leave(); rtcClient = null;
+            }
+            document.getElementById('callScreen').style.display = 'none';
+        };
+    </script>
 </body>
-                </html>
+</html>
