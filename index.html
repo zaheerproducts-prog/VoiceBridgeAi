@@ -107,7 +107,30 @@
 .nav-text { font-size: 12px; font-weight: 500; }
 
     /* ========== CHAT SCREEN - PREMIUM REDESIGN ========== */
-#chatScreen {
+/* --- CHAT BUBBLES --- */
+.message { 
+    max-width: 85%; 
+    padding: 10px 14px; 
+    border-radius: 12px; 
+    font-size: 15px; 
+    line-height: 1.4; 
+    word-wrap: break-word; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 5px; 
+    position: relative; 
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    margin-bottom: 5px;
+}
+.msg-a { align-self: flex-start; background: #202B3E; border: 1px solid #29364B; border-top-left-radius: 2px; }
+.msg-b { align-self: flex-end; background: #123849; border: 1px solid #00BFA6; border-top-right-radius: 2px; }
+
+.message .original { font-size: 13px; color: #9AA8C2; font-style: italic; padding-bottom: 5px; margin-bottom: 5px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.message .translated { font-size: 16px; font-weight: 500; color: #F4F7FF; }
+.msg-meta { display: flex; justify-content: flex-end; align-items: center; gap: 3px; font-size: 11px; color: #9AA8C2; margin-top: 4px; }
+.checkmark { font-size: 14px; color: #9AA8C2; }
+.checkmark.read { color: #22D3EE; }
+    #chatScreen {
     display: none;
     flex-direction: column;
     position: fixed;
@@ -509,9 +532,39 @@ select option { background: #0B1020; color: #F4F7FF; }
                 </div>
             </div>
             <div class="lang-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #151D30; border-bottom: 1px solid #29364B;">
-                <select id="langA" style="width: 42%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white;"><option value="en-US">English</option><option value="ur-PK">Urdu</option></select>
+                <select id="langA" style="width: 42%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white;">
+    <option value="ur-PK">Urdu</option>
+    <option value="en-US">English</option>
+    <option value="ar-SA">Arabic</option>
+    <option value="es-ES">Spanish</option>
+    <option value="fr-FR">French</option>
+    <option value="zh-CN">Chinese</option>
+    <option value="ja-JP">Japanese</option>
+    <option value="hi-IN">Hindi</option>
+    <option value="bn-IN">Bengali</option>
+    <option value="ru-RU">Russian</option>
+    <option value="pt-BR">Portuguese</option>
+    <option value="de-DE">German</option>
+    <option value="id-ID">Indonesian</option>
+    <option value="tr-TR">Turkish</option>
+</select>
                 <span style="color: #22D3EE; font-size: 20px; cursor: pointer;" onclick="swapLanguages()">⇄</span>
-                <select id="langB" style="width: 42%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white;"><option value="ur-PK">Urdu</option><option value="en-US">English</option></select>
+                <select id="langB" style="width: 42%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white;">
+    <option value="en-US">English</option>
+    <option value="ur-PK">Urdu</option>
+    <option value="ar-SA">Arabic</option>
+    <option value="es-ES">Spanish</option>
+    <option value="fr-FR">French</option>
+    <option value="zh-CN">Chinese</option>
+    <option value="ja-JP">Japanese</option>
+    <option value="hi-IN">Hindi</option>
+    <option value="bn-IN">Bengali</option>
+    <option value="ru-RU">Russian</option>
+    <option value="pt-BR">Portuguese</option>
+    <option value="de-DE">German</option>
+    <option value="id-ID">Indonesian</option>
+    <option value="tr-TR">Turkish</option>
+</select>
             </div>
             <div id="chatContainer" style="flex: 1; min-height: 0; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;"></div>
             <div class="bottom-bar" style="display: flex; background: #151D30; padding: 10px; gap: 8px; align-items: center; border-top: 1px solid #29364B;">
@@ -615,33 +668,54 @@ select option { background: #0B1020; color: #F4F7FF; }
         // Chat Logic
         const messagesRef = collection(db, "messages");
         function loadMessages() {
-            const container = document.getElementById('chatContainer');
-            container.innerHTML = '<div style="color: white; text-align: center;">Loading...</div>';
-            onSnapshot(query(messagesRef, orderBy("timestamp")), (snap) => {
-                container.innerHTML = '';
-                if(snap.empty) container.innerHTML = '<div style="color: white; text-align: center;">No messages.</div>';
-                snap.forEach(d => {
-                    const div = document.createElement('div');
-                    div.style = "padding: 10px; background: #151D30; border-radius: 10px; color: white; margin-bottom: 5px;";
-                    div.innerHTML = `<div style="color: #9AA8C2; font-size: 12px;">${d.data().original}</div><div>${d.data().translated}</div>`;
-                    container.appendChild(div);
-                });
-                container.scrollTop = container.scrollHeight;
-            });
-        }
+    const container = document.getElementById('chatContainer');
+    container.innerHTML = '<div style="color: white; text-align: center; margin-top: 20px;">Loading...</div>';
+    
+    onSnapshot(query(messagesRef, orderBy("timestamp")), (snap) => {
+        container.innerHTML = '';
+        if(snap.empty) container.innerHTML = '<div style="color: white; text-align: center; margin-top: 20px;">No messages.</div>';
+        
+        snap.forEach(d => {
+            const data = d.data();
+            const div = document.createElement('div');
+            
+            // Check sender to apply left/right bubble style
+            const isSenderA = data.sender === 'A';
+            div.className = isSenderA ? 'message msg-a' : 'message msg-b';
+            
+            div.innerHTML = `
+                <div class="original">${data.original || ''}</div>
+                <div class="translated">${data.translated || ''}</div>
+                <div class="msg-meta"><span>${data.time || ''}</span><span class="checkmark read">✓✓</span></div>
+            `;
+            container.appendChild(div);
+        });
+        container.scrollTop = container.scrollHeight;
+    });
+}
 
         document.getElementById('sendBtn').addEventListener('click', async () => {
-            const text = document.getElementById('textInput').value;
-            if(!text) return;
-            document.getElementById('textInput').value = '';
-            try {
-                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${document.getElementById('langA').value.split('-')[0]}|${document.getElementById('langB').value.split('-')[0]}`);
-                const data = await res.json();
-                const translated = data.responseData.translatedText;
-                await addDoc(messagesRef, { original: text, translated: translated, timestamp: Date.now() });
-                speak(translated, document.getElementById('langB').value);
-            } catch(e) { alert("Error translating"); }
+    const text = document.getElementById('textInput').value;
+    if(!text) return;
+    document.getElementById('textInput').value = '';
+    
+    try {
+        const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${document.getElementById('langA').value.split('-')[0]}|${document.getElementById('langB').value.split('-')[0]}`);
+        const data = await res.json();
+        const translated = data.responseData.translatedText;
+        
+        // Save with Sender 'A' and current Time
+        await addDoc(messagesRef, { 
+            sender: 'A', 
+            original: text, 
+            translated: translated, 
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            timestamp: Date.now() 
         });
+        
+        speak(translated, document.getElementById('langB').value);
+    } catch(e) { alert("Error translating"); }
+});
 
         // Mic
         if (window.SpeechRecognition || window.webkitSpeechRecognition) {
