@@ -398,20 +398,30 @@ select option { background: #0B1020; color: #F4F7FF; }
     <div class="app-container">
         
         <!-- 1. CALL SCREEN -->
-        <div id="callScreen" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; flex-direction: column;">
-            <div class="call-container" style="width: 100%; height: 100%; position: relative; display: flex; justify-content: center; align-items: center;">
-                <div id="audioCallUI" style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #F4F7FF;">
-                    <div style="font-size: 80px; margin-bottom: 20px;">👤</div>
-                    <h2 style="font-size: 24px;">Audio Call</h2>
-                    <p style="color: #9AA8C2; margin-top: 10px;">Connecting...</p>
-                </div>
-                <div id="remoteVideo" style="width: 100%; height: 100%; object-fit: cover; background: black;"></div>
-                <div id="localVideo" style="position: absolute; bottom: 120px; right: 20px; width: 110px; height: 160px; border-radius: 12px; border: 2px solid #22D3EE; object-fit: cover; background: #333; z-index: 10; cursor: pointer;" onclick="toggleFullScreenVideo()"></div>
-            </div>
-            <div class="call-controls" style="position: absolute; bottom: 40px; width: 100%; display: flex; justify-content: center; z-index: 20;">
-                <button onclick="leaveCall()" style="background: #F87171; color: white; border: none; border-radius: 50%; width: 65px; height: 65px; font-size: 28px; cursor: pointer;">📞</button>
-            </div>
+<div id="callScreen" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; flex-direction: column;">
+    <!-- Call Header -->
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px; color: #22D3EE; font-size: 24px;">
+        <span onclick="leaveCall()" style="cursor: pointer;">←</span>
+        <span onclick="showToast('Call settings coming soon!')" style="cursor: pointer; font-weight: bold;">⋮</span>
+    </div>
+
+    <div class="call-container" style="width: 100%; height: 100%; position: relative; display: flex; justify-content: center; align-items: center; flex: 1;">
+        <!-- Audio UI -->
+        <div id="audioCallUI" style="display: none; flex-direction: column; align-items: center; justify-content: center; text-align: center; color: #F4F7FF;">
+            <div style="width: 100px; height: 100px; background: #202B3E; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 50px; margin-bottom: 20px;">👤</div>
+            <h2 style="font-size: 24px;">Audio Call</h2>
+            <p style="color: #22D3EE; margin-top: 10px;">Connected</p>
         </div>
+        
+        <!-- Video UI -->
+        <div id="remoteVideo" style="width: 100%; height: 100%; object-fit: cover; background: black; display: none;"></div>
+        <div id="localVideo" style="position: absolute; bottom: 120px; right: 20px; width: 110px; height: 160px; border-radius: 12px; border: 2px solid #22D3EE; object-fit: cover; background: #333; z-index: 10; cursor: pointer; display: none;"></div>
+    </div>
+    
+    <div class="call-controls" style="position: absolute; bottom: 40px; width: 100%; display: flex; justify-content: center; z-index: 20;">
+        <button onclick="leaveCall()" style="background: #F87171; color: white; border: none; border-radius: 50%; width: 65px; height: 65px; font-size: 28px; cursor: pointer; box-shadow: 0 4px 15px rgba(248, 113, 113, 0.5);">📞</button>
+    </div>
+</div>
 
         <!-- 2. AUTH SCREEN -->
         <div id="authScreen" style="display: flex; flex-direction: column; justify-content: flex-start; align-items: center; padding: 40px 30px; height: 100dvh; background: #0B1020; z-index: 50; overflow-y: auto;">
@@ -738,28 +748,69 @@ select option { background: #0B1020; color: #F4F7FF; }
 
         // Agora
         window.joinCall = async (withVideo) => {
-            try { await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo }); } catch (e) { return alert("Allow permissions"); }
-            document.getElementById('callScreen').style.display = 'flex';
-            rtcClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
-            try {
-                const tokenRes = await fetch(`https://voice-bridge-ai-zeta.vercel.app/token?channel=VoiceBridgeRoom&uid=0`);
-                const tokenData = await tokenRes.json();
-                await rtcClient.join(AGORA_APP_ID, "VoiceBridgeRoom", tokenData.token, 0);
-                if(withVideo) {
-                    const vTrack = await AgoraRTC.createCameraVideoTrack(); vTrack.play('localVideo'); await rtcClient.publish(vTrack);
-                }
-                const aTrack = await AgoraRTC.createMicrophoneAudioTrack(); await rtcClient.publish(aTrack);
-            } catch(e) { alert(e.message); leaveCall(); }
-        };
+    try { await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo }); } catch (e) { return alert("Allow permissions"); }
+    
+    // Show Call Screen on top of everything
+    const callScreen = document.getElementById('callScreen');
+    callScreen.style.display = 'flex';
+    callScreen.style.zIndex = '99999';
+
+    // Toggle Audio/Video UI
+    const audioUI = document.getElementById('audioCallUI');
+    const remoteVideo = document.getElementById('remoteVideo');
+    const localVideo = document.getElementById('localVideo');
+
+    if (withVideo) {
+        audioUI.style.display = 'none';
+        remoteVideo.style.display = 'block';
+        localVideo.style.display = 'block';
+    } else {
+        audioUI.style.display = 'flex';
+        remoteVideo.style.display = 'none';
+        localVideo.style.display = 'none';
+    }
+
+    rtcClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
+    try {
+        const tokenRes = await fetch(`https://voice-bridge-ai-zeta.vercel.app/token?channel=VoiceBridgeRoom&uid=0`);
+        const tokenData = await tokenRes.json();
+        await rtcClient.join(AGORA_APP_ID, "VoiceBridgeRoom", tokenData.token, 0);
+        
+        if(withVideo) {
+            const vTrack = await AgoraRTC.createCameraVideoTrack(); 
+            vTrack.play('localVideo'); 
+            await rtcClient.publish(vTrack);
+        }
+        const aTrack = await AgoraRTC.createMicrophoneAudioTrack(); 
+        await rtcClient.publish(aTrack);
+    } catch(e) { 
+        alert(e.message); 
+        leaveCall(); 
+    }
+};
 
         window.leaveCall = async () => {
-            if(rtcClient) {
-                const tracks = rtcClient.localTracks;
-                if(tracks) tracks.forEach(t => { t.stop(); t.close(); });
-                await rtcClient.leave(); rtcClient = null;
-            }
-            document.getElementById('callScreen').style.display = 'none';
-        };
+    if (rtcClient) {
+        // 1. Unpublish and stop all local tracks (Camera & Mic)
+        const localTracks = rtcClient.localTracks;
+        if (localTracks) {
+            await rtcClient.unpublish();
+            localTracks.forEach(track => {
+                track.stop();
+                track.close();
+            });
+        }
+        
+        // 2. Leave the channel
+        await rtcClient.leave();
+        rtcClient = null;
+    }
+    
+    // 3. Hide screen and clear video hardware
+    document.getElementById('callScreen').style.display = 'none';
+    document.getElementById('localVideo').innerHTML = '';
+    document.getElementById('remoteVideo').innerHTML = '';
+};
     </script>
 </body>
 </html>
