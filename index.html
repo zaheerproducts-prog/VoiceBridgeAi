@@ -19,7 +19,7 @@
         --glass-border: rgba(255, 255, 255, 0.1);
     }
     
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
     body { background: var(--bg-gradient); color: var(--text-main); display: flex; justify-content: center; height: 100vh; height: 100dvh; overflow: hidden; margin: 0; }
     
     .app-container { width: 100%; max-width: 480px; display: flex; flex-direction: column; height: 100vh; background: transparent; position: relative; overflow: hidden; box-shadow: 0 0 50px rgba(0,0,0,0.5); }
@@ -399,10 +399,11 @@ select option { background: #0B1020; color: #F4F7FF; }
         
         <!-- 1. CALL SCREEN -->
 <div id="callScreen" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; flex-direction: column;">
-    <!-- Call Header -->
-    <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px; color: #22D3EE; font-size: 24px;">
-        <span onclick="leaveCall()" style="cursor: pointer;">←</span>
-        <span onclick="showToast('Call settings coming soon!')" style="cursor: pointer; font-weight: bold;">⋮</span>
+    
+    <!-- Call Header (Inside the Call Screen) -->
+    <div style="display: flex; justify-content: space-between; align-items: center; padding: 20px; color: #22D3EE; font-size: 24px; z-index: 1000;">
+        <span onclick="leaveCall()" style="cursor: pointer; padding: 10px;">←</span>
+        <span onclick="showToast('Call options coming soon!')" style="cursor: pointer; font-weight: bold; padding: 10px;">⋮</span>
     </div>
 
     <div class="call-container" style="width: 100%; height: 100%; position: relative; display: flex; justify-content: center; align-items: center; flex: 1;">
@@ -460,14 +461,40 @@ select option { background: #0B1020; color: #F4F7FF; }
                 <div>
                     <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">My Language</label>
                     <select id="newLangA" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
-                        <option value="en-US">English</option><option value="ur-PK">Urdu</option>
-                    </select>
+    <option value="en-US">English</option>
+    <option value="ur-PK">Urdu</option>
+    <option value="ar-SA">Arabic</option>
+    <option value="es-ES">Spanish</option>
+    <option value="fr-FR">French</option>
+    <option value="zh-CN">Chinese</option>
+    <option value="ja-JP">Japanese</option>
+    <option value="hi-IN">Hindi</option>
+    <option value="bn-IN">Bengali</option>
+    <option value="ru-RU">Russian</option>
+    <option value="pt-BR">Portuguese</option>
+    <option value="de-DE">German</option>
+    <option value="id-ID">Indonesian</option>
+    <option value="tr-TR">Turkish</option>
+</select>
                 </div>
                 <div>
                     <label style="color: #22D3EE; font-size: 14px; font-weight: bold;">Other Person's Language</label>
                     <select id="newLangB" style="width: 100%; padding: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; color: white; margin-top: 5px;">
-                        <option value="ur-PK">Urdu</option><option value="en-US">English</option>
-                    </select>
+    <option value="ur-PK">Urdu</option>
+    <option value="en-US">English</option>
+    <option value="ar-SA">Arabic</option>
+    <option value="es-ES">Spanish</option>
+    <option value="fr-FR">French</option>
+    <option value="zh-CN">Chinese</option>
+    <option value="ja-JP">Japanese</option>
+    <option value="hi-IN">Hindi</option>
+    <option value="bn-IN">Bengali</option>
+    <option value="ru-RU">Russian</option>
+    <option value="pt-BR">Portuguese</option>
+    <option value="de-DE">German</option>
+    <option value="id-ID">Indonesian</option>
+    <option value="tr-TR">Turkish</option>
+</select>
                 </div>
             </div>
             <button onclick="startNewChat()" style="width: 100%; padding: 16px; background: #00BFA6; color: white; border: none; border-radius: 12px; font-size: 18px; font-weight: bold; cursor: pointer; margin-top: 30px;">Start Translation</button>
@@ -532,15 +559,22 @@ select option { background: #0B1020; color: #F4F7FF; }
         <!-- 6. CHAT SCREEN -->
         <div id="chatScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; overflow: hidden;">
             <div class="chat-header" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(10, 15, 28, 0.8); border-bottom: 1px solid #29364B;">
+    <!-- Chat Settings Dropdown Menu -->
+<div id="chatMenu" style="display: none; position: absolute; top: 60px; right: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; padding: 10px 0; z-index: 10000; box-shadow: 0 4px 15px rgba(0,0,0,0.5); width: 200px;">
+    <div class="menu-item" onclick="showToast('Contact details coming soon!')" style="padding: 12px 20px; color: #F4F7FF; font-size: 15px; cursor: pointer;">View Contact</div>
+    <div class="menu-item" onclick="showToast('Search coming soon!')" style="padding: 12px 20px; color: #F4F7FF; font-size: 15px; cursor: pointer;">Search</div>
+    <div class="menu-item" onclick="clearChat()" style="padding: 12px 20px; color: #F4F7FF; font-size: 15px; cursor: pointer;">Clear Chat</div>
+</div>
                 <div style="display: flex; align-items: center; gap: 10px;">
-                    <span onclick="goHome()" style="font-size: 24px; color: #22D3EE; cursor: pointer;">←</span>
-                    <div style="color: white; font-weight: bold;">Global Translator</div>
-                </div>
-                <div style="display: flex; gap: 20px; color: #22D3EE; font-size: 20px;">
-                    <span onclick="joinCall(true)" style="cursor: pointer;">📹</span>
-                    <span onclick="joinCall(false)" style="cursor: pointer;">📞</span>
-                </div>
-            </div>
+        <span onclick="goHome()" style="font-size: 24px; color: #22D3EE; cursor: pointer;">←</span>
+        <div style="color: white; font-weight: bold;">Global Translator</div>
+    </div>
+    <div style="display: flex; gap: 20px; color: #22D3EE; font-size: 20px; align-items: center;">
+        <span onclick="joinCall(true)" style="cursor: pointer;">📹</span>
+        <span onclick="joinCall(false)" style="cursor: pointer;">📞</span>
+        <span onclick="toggleMenu()" style="cursor: pointer; font-weight: bold; font-size: 24px;">⋮</span>
+    </div>
+</div>
             <div class="lang-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #151D30; border-bottom: 1px solid #29364B;">
                 <select id="langA" style="width: 42%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white;">
     <option value="ur-PK">Urdu</option>
@@ -748,7 +782,10 @@ select option { background: #0B1020; color: #F4F7FF; }
 
         // Agora
         window.joinCall = async (withVideo) => {
-    try { await navigator.mediaDevices.getUserMedia({ audio: true, video: withVideo }); } catch (e) { return alert("Allow permissions"); }
+    try { 
+    const constraints = { audio: true, video: withVideo ? true : false }; 
+    await navigator.mediaDevices.getUserMedia(constraints); 
+} catch (e) { return alert("Allow permissions"); }
     
     // Show Call Screen on top of everything
     const callScreen = document.getElementById('callScreen');
@@ -789,9 +826,9 @@ select option { background: #0B1020; color: #F4F7FF; }
     }
 };
 
-        window.leaveCall = async () => {
+window.leaveCall = async () => {
+    // 1. Force stop Agora client
     if (rtcClient) {
-        // 1. Unpublish and stop all local tracks (Camera & Mic)
         const localTracks = rtcClient.localTracks;
         if (localTracks) {
             await rtcClient.unpublish();
@@ -800,17 +837,41 @@ select option { background: #0B1020; color: #F4F7FF; }
                 track.close();
             });
         }
-        
-        // 2. Leave the channel
         await rtcClient.leave();
         rtcClient = null;
     }
     
-    // 3. Hide screen and clear video hardware
+    // 2. Force stop ALL browser media tracks (Hardware Kill)
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+            stream.getTracks().forEach(track => {
+                track.stop();
+                track.enabled = false;
+            });
+        } catch (e) {}
+    }
+    
+    // 3. Clean up the UI
     document.getElementById('callScreen').style.display = 'none';
-    document.getElementById('localVideo').innerHTML = '';
-    document.getElementById('remoteVideo').innerHTML = '';
+    const localVid = document.getElementById('localVideo');
+    const remoteVid = document.getElementById('remoteVideo');
+    if (localVid) localVid.innerHTML = '';
+    if (remoteVid) remoteVid.innerHTML = '';
 };
+    window.toggleMenu = function() {
+    const menu = document.getElementById('chatMenu');
+    if (menu) menu.style.display = (menu.style.display === 'none' || menu.style.display === '') ? 'block' : 'none';
+};
+
+// Close menu when clicking outside
+document.addEventListener('click', function(event) {
+    const menu = document.getElementById('chatMenu');
+    const menuBtn = document.querySelector('.chat-header-icons span:last-child');
+    if (menu && menuBtn && !menu.contains(event.target) && !menuBtn.contains(event.target)) { 
+        menu.style.display = 'none'; 
+    }
+});
     </script>
 </body>
 </html>
