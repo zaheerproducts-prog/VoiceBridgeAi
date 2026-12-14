@@ -569,7 +569,7 @@ select option { background: #0B1020; color: #F4F7FF; }
         <span onclick="goHome()" style="font-size: 24px; color: #22D3EE; cursor: pointer;">←</span>
         <div style="color: white; font-weight: bold;">Global Translator</div>
     </div>
-    <div style="display: flex; gap: 20px; color: #22D3EE; font-size: 20px; align-items: center;">
+    <div style="display: flex; gap: 35px; color: #22D3EE; font-size: 24px; align-items: center;">
         <span onclick="joinCall(true)" style="cursor: pointer;">📹</span>
         <span onclick="joinCall(false)" style="cursor: pointer;">📞</span>
         <span onclick="toggleMenu()" style="cursor: pointer; font-weight: bold; font-size: 24px;">⋮</span>
@@ -781,11 +781,14 @@ select option { background: #0B1020; color: #F4F7FF; }
         }
 
         // Agora
-        window.joinCall = async (withVideo) => {
+window.joinCall = async (withVideo) => {
     try { 
-    const constraints = { audio: true, video: withVideo ? true : false }; 
-    await navigator.mediaDevices.getUserMedia(constraints); 
-} catch (e) { return alert("Allow permissions"); }
+        // Only request camera if withVideo is true
+        const constraints = { audio: true, video: withVideo ? true : false }; 
+        await navigator.mediaDevices.getUserMedia(constraints); 
+    } catch (e) { 
+        return alert("Allow permissions"); 
+    }
     
     // Show Call Screen on top of everything
     const callScreen = document.getElementById('callScreen');
@@ -827,7 +830,22 @@ select option { background: #0B1020; color: #F4F7FF; }
 };
 
 window.leaveCall = async () => {
-    // 1. Force stop Agora client
+    // 1. Hide UI immediately so the user sees it end
+    document.getElementById('callScreen').style.display = 'none';
+    
+    // 2. FORCE KILL BROWSER HARDWARE (The permanent fix)
+    try {
+        // This forces the browser to grab the hardware and immediately stop it
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
+        stream.getTracks().forEach(track => {
+            track.stop();
+            track.enabled = false;
+        });
+    } catch (e) {
+        console.log("Hardware already released");
+    }
+
+    // 3. Stop Agora Tracks
     if (rtcClient) {
         const localTracks = rtcClient.localTracks;
         if (localTracks) {
@@ -841,19 +859,7 @@ window.leaveCall = async () => {
         rtcClient = null;
     }
     
-    // 2. Force stop ALL browser media tracks (Hardware Kill)
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
-            stream.getTracks().forEach(track => {
-                track.stop();
-                track.enabled = false;
-            });
-        } catch (e) {}
-    }
-    
-    // 3. Clean up the UI
-    document.getElementById('callScreen').style.display = 'none';
+    // 4. Clear Video Elements
     const localVid = document.getElementById('localVideo');
     const remoteVid = document.getElementById('remoteVideo');
     if (localVid) localVid.innerHTML = '';
