@@ -776,85 +776,157 @@ select option { background: #0B1020; color: #F4F7FF; }
             window.speechSynthesis.speak(u);
         }
 
-        // Agora
+        // Agora Call Management - Fixed Version
+
+let rtcClient = null;
+let localAudioTrack = null;
+let localVideoTrack = null;
+
 window.joinCall = async (withVideo) => {
-    try { 
-        // Only request camera if withVideo is true
-        const constraints = { audio: true, video: withVideo ? true : false }; 
-        await navigator.mediaDevices.getUserMedia(constraints); 
-    } catch (e) { 
-        return alert("Allow permissions"); 
-    }
-    
-    // Show Call Screen on top of everything
-    const callScreen = document.getElementById('callScreen');
-    callScreen.style.display = 'flex';
-    callScreen.style.zIndex = '99999';
-
-    // Toggle Audio/Video UI
-    const audioUI = document.getElementById('audioCallUI');
-    const remoteVideo = document.getElementById('remoteVideo');
-    const localVideo = document.getElementById('localVideo');
-
-    if (withVideo) {
-        audioUI.style.display = 'none';
-        remoteVideo.style.display = 'block';
-        localVideo.style.display = 'block';
-    } else {
-        audioUI.style.display = 'flex';
-        remoteVideo.style.display = 'none';
-        localVideo.style.display = 'none';
-    }
-
-    rtcClient = AgoraRTC.createClient({ mode: "rtc", codec: "vp8" });
     try {
-        const tokenRes = await fetch(`https://voice-bridge-ai-zeta.vercel.app/token?channel=VoiceBridgeRoom&uid=0`);
-        const tokenData = await tokenRes.json();
-        await rtcClient.join(AGORA_APP_ID, "VoiceBridgeRoom", tokenData.token, 0);
-        
-        if(withVideo) {
-            const vTrack = await AgoraRTC.createCameraVideoTrack(); 
-            vTrack.play('localVideo'); 
-            await rtcClient.publish(vTrack);
+        // Prevent duplicate calls
+        if (rtcClient) {
+            console.warn("A call is already active.");
+            return;
         }
-        const aTrack = await AgoraRTC.createMicrophoneAudioTrack(); 
-        await rtcClient.publish(aTrack);
-    } catch(e) { 
-        alert(e.message); 
-        leaveCall(); 
+
+        // Create Agora client
+        rtcClient = AgoraRTC.createClient({
+            mode: "rtc",
+            codec: "vp8"
+        });
+
+        const callScreen = document.getElementById('callScreen');
+        const audioUI = document.getElementById('audioCallUI');
+        const remoteVideo = document.getElementById('remoteVideo');
+        const localVideo = document.getElementById('localVideo');
+
+        // Set correct call interface
+        callScreen.style.display = 'flex';
+
+        if (withVideo === true) {
+            audioUI.style.display = 'none';
+            remoteVideo.style.display = 'block';
+            localVideo.style.display = 'block';
+        } else {
+            audioUI.style.display = 'flex';
+            remoteVideo.style.display = 'none';
+            localVideo.style.display = 'none';
+        }
+
+        // Get Agora token
+        const tokenRes = await fetch(
+            `https://voice-bridge-ai-zeta.vercel.app/token?channel=VoiceBridgeRoom&uid=0`
+        );
+
+        if (!tokenRes.ok) {
+            throw new Error("Unable to obtain call token.");
+        }
+
+        const tokenData = await tokenRes.json();
+
+        if (!tokenData.token) {
+            throw new Error("Invalid Agora token.");
+        }
+
+        // Join Agora channel
+        await rtcClient.join(
+            AGORA_APP_ID,
+            "VoiceBridgeRoom",
+            tokenData.token,
+            0
+        );
+
+        // ALWAYS create microphone track
+        localAudioTrack =
+            await AgoraRTC.createMicrophoneAudioTrack();
+
+        // Publish microphone
+        await rtcClient.publish(localAudioTrack);
+
+        // Create camera ONLY for video calls
+        if (withVideo === true) {
+
+            localVideoTrack =
+                await AgoraRTC.createCameraVideoTrack();
+
+            // Play local camera
+            localVideoTrack.play('localVideo');
+
+            // Publish camera
+            await rtcClient.publish(localVideoTrack);
+        }
+
+        console.log(
+            withVideo
+                ? "Video Call Started"
+                : "Audio Call Started"
+        );
+
+    } catch (error) {
+        console.error("Call Start Error:", error);
+        alert("Unable to start call: " + error.message);
+
+        await window.leaveCall();
     }
 };
 
+
+// End Call - Complete Media Cleanup
 window.leaveCall = async () => {
-    // 1. Hide the UI immediately
-    document.getElementById('callScreen').style.display = 'none';
-    
-    // 2. Stop Agora Tracks SAFELY (Only stops what is actually running)
-    if (rtcClient) {
-        try {
-            const localTracks = rtcClient.localTracks;
-            if (localTracks) {
-                // Unpublish first
-                await rtcClient.unpublish();
-                
-                // Stop each track individually
-                localTracks.forEach(track => {
-                    track.stop();
-                    track.close();
-                });
+
+    const client = rtcClient;
+
+    // Immediately clear active client reference
+    rtcClient = null;
+
+    try {
+        // Hide call screen
+        document.getElementById('callScreen').style.display = 'none';
+
+        // Stop camera track
+        if (localVideoTrack) {
+            try {
+                await client?.unpublish(localVideoTrack);
+            } catch (e) {
+                console.warn("Camera unpublish:", e);
             }
-            await rtcClient.leave();
-        } catch (e) {
-            console.log("Agora cleanup error", e);
+
+            localVideoTrack.stop();
+            localVideoTrack.close();
+            localVideoTrack = null;
         }
-        rtcClient = null;
+
+        // Stop microphone track
+        if (localAudioTrack) {
+            try {
+                await client?.unpublish(localAudioTrack);
+            } catch (e) {
+                console.warn("Microphone unpublish:", e);
+            }
+
+            localAudioTrack.stop();
+            localAudioTrack.close();
+            localAudioTrack = null;
+        }
+
+        // Leave Agora channel
+        if (client) {
+            await client.leave();
+        }
+
+        // Clear video containers
+        const localVid = document.getElementById('localVideo');
+        const remoteVid = document.getElementById('remoteVideo');
+
+        if (localVid) localVid.innerHTML = '';
+        if (remoteVid) remoteVid.innerHTML = '';
+
+        console.log("Call ended. All local media tracks stopped.");
+
+    } catch (error) {
+        console.error("Call Cleanup Error:", error);
     }
-    
-    // 3. Clean up the video containers
-    const localVid = document.getElementById('localVideo');
-    const remoteVid = document.getElementById('remoteVideo');
-    if (localVid) localVid.innerHTML = '';
-    if (remoteVid) remoteVid.innerHTML = '';
 };
     window.toggleMenu = function() {
     const menu = document.getElementById('chatMenu');
