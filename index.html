@@ -398,7 +398,7 @@ select option { background: #0B1020; color: #F4F7FF; }
     <div class="app-container">
         
         <!-- 1. CALL SCREEN -->
-<div id="callScreen" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; flex-direction: column;">
+<div id="callScreen" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 99999; flex-direction: column;"></div>
     
     
 
@@ -554,9 +554,9 @@ select option { background: #0B1020; color: #F4F7FF; }
 
         <!-- 6. CHAT SCREEN -->
         <div id="chatScreen" style="display: none; flex-direction: column; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; overflow: hidden;">
-            <div class="chat-header" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(10, 15, 28, 0.8); border-bottom: 1px solid #29364B;">
+            <div class="chat-header" style="display: flex; justify-content: space-between; align-items: center; padding: 15px; background: rgba(10, 15, 28, 0.8); border-bottom: 1px solid #29364B; z-index: 50;">
     <!-- Chat Settings Dropdown Menu -->
-<div id="chatMenu" style="display: none; position: absolute; top: 60px; right: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; padding: 10px 0; z-index: 10000; box-shadow: 0 4px 15px rgba(0,0,0,0.5); width: 200px;">
+<div id="chatMenu" style="display: none; position: absolute; top: 70px; right: 15px; background: #151D30; border: 1px solid #29364B; border-radius: 12px; padding: 10px 0; z-index: 999999; box-shadow: 0 4px 15px rgba(0,0,0,0.5); width: 200px;">
     <div class="menu-item" onclick="showToast('Contact details coming soon!')" style="padding: 12px 20px; color: #F4F7FF; font-size: 15px; cursor: pointer;">View Contact</div>
     <div class="menu-item" onclick="showToast('Search coming soon!')" style="padding: 12px 20px; color: #F4F7FF; font-size: 15px; cursor: pointer;">Search</div>
     <div class="menu-item" onclick="clearChat()" style="padding: 12px 20px; color: #F4F7FF; font-size: 15px; cursor: pointer;">Clear Chat</div>
@@ -571,7 +571,7 @@ select option { background: #0B1020; color: #F4F7FF; }
         <span onclick="toggleMenu()" style="cursor: pointer; font-weight: bold; font-size: 24px;">⋮</span>
     </div>
 </div>
-            <div class="lang-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #151D30; border-bottom: 1px solid #29364B;">
+            <div class="lang-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #151D30; border-bottom: 1px solid #29364B; z-index: 10;">
                 <select id="langA" style="width: 42%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white;">
     <option value="ur-PK">Urdu</option>
     <option value="en-US">English</option>
