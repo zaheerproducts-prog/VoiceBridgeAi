@@ -636,7 +636,7 @@ select option { background: #0B1020; color: #F4F7FF; }
         const AGORA_APP_ID = "f12901bdf46f4113b38294f26f518c15"; 
 
         let isLoginMode = true;
-        let rtcClient = null;
+        
 
         // Auth Logic
         document.getElementById('switchAuth').addEventListener('click', (e) => {
@@ -776,7 +776,7 @@ select option { background: #0B1020; color: #F4F7FF; }
             window.speechSynthesis.speak(u);
         }
 
-        // Agora Call Management - Fixed Version
+// Agora Call Management - Fixed Version
 
 let rtcClient = null;
 let localAudioTrack = null;
