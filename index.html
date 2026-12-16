@@ -941,6 +941,47 @@ document.addEventListener('click', function(event) {
         menu.style.display = 'none'; 
     }
 });
-    </script>
+   // --- MICROPHONE / VOICE MESSAGE LOGIC ---
+if (window.SpeechRecognition || window.webkitSpeechRecognition) {
+    const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    rec.continuous = false;
+    rec.interimResults = false;
+
+    const micBtn = document.getElementById('micBtn');
+
+    micBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        rec.lang = document.getElementById('langA').value;
+        try {
+            rec.start();
+            micBtn.classList.add('listening');
+            micBtn.style.color = '#ff4757'; // Red color while listening
+            micBtn.style.background = 'rgba(255,71,87,0.2)';
+        } catch(err) { 
+            alert("Microphone already listening"); 
+        }
+    });
+
+    rec.onresult = (event) => {
+        const transcript = event.results[0][0].transcript;
+        document.getElementById('textInput').value = transcript;
+        document.getElementById('sendBtn').click(); // Auto-send
+        rec.stop();
+    };
+
+    rec.onend = () => {
+        micBtn.classList.remove('listening');
+        micBtn.style.color = '#22D3EE'; // Back to cyan
+        micBtn.style.background = 'none';
+    };
+
+    rec.onerror = () => {
+        micBtn.classList.remove('listening');
+        micBtn.style.color = '#22D3EE';
+        micBtn.style.background = 'none';
+    };
+}
+   </script>
 </body>
 </html>
