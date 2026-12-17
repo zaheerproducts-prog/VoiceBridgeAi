@@ -607,11 +607,60 @@ select option { background: #0B1020; color: #F4F7FF; }
 </select>
             </div>
             <div id="chatContainer" style="flex: 1; min-height: 0; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;"></div>
-            <div class="bottom-bar" style="display: flex; background: #151D30; padding: 10px; gap: 8px; align-items: center; border-top: 1px solid #29364B;">
-                <input type="text" id="textInput" placeholder="Message..." style="flex: 1; padding: 12px; border: 1px solid #29364B; border-radius: 20px; background: #0B1020; color: white; outline: none;">
-                <button id="micBtn" style="background: none; border: none; font-size: 22px; color: #22D3EE; cursor: pointer;">🎤</button>
-                <button id="sendBtn" style="background: #00BFA6; color: white; border: none; border-radius: 50%; width: 45px; height: 45px; font-size: 18px; cursor: pointer;">➤</button>
-            </div>
+            <div class="bottom-bar" style="display:flex; background:#151D30; padding:10px; gap:6px; align-items:center; border-top:1px solid #29364B;">
+
+    <!-- Emoji Button -->
+    <button id="emojiBtn" type="button" title="Emoji"
+        style="background:none; border:none; font-size:23px; cursor:pointer; color:white;">
+        😊
+    </button>
+
+    <!-- Message Input -->
+    <input type="text" id="textInput" placeholder="Message..."
+        style="flex:1; min-width:0; padding:12px; border:1px solid #29364B; border-radius:22px; background:#0B1020; color:white; outline:none;">
+
+    <!-- Attachment Button -->
+    <button id="attachBtn" type="button" title="Attachments"
+        style="background:none; border:none; font-size:21px; cursor:pointer; color:#22D3EE;">
+        📎
+    </button>
+
+    <!-- Camera Button -->
+    <button id="cameraBtn" type="button" title="Camera"
+        style="background:none; border:none; font-size:21px; cursor:pointer; color:white;">
+        📷
+    </button>
+
+    <!-- Gallery Button -->
+    <button id="galleryBtn" type="button" title="Gallery"
+        style="background:none; border:none; font-size:21px; cursor:pointer; color:white;">
+        🖼️
+    </button>
+
+    <!-- Speech to Text -->
+    <button id="micBtn" type="button" title="Speech to Text"
+        style="background:none; border:none; font-size:21px; cursor:pointer; color:#22D3EE;">
+        🎤
+    </button>
+
+    <!-- Voice Recording -->
+    <button id="recordBtn" type="button" title="Record Voice Message"
+        style="background:none; border:none; font-size:21px; cursor:pointer; color:#F87171;">
+        🎙️
+    </button>
+
+    <!-- Send Button -->
+    <button id="sendBtn" type="button"
+        style="background:#00BFA6; color:white; border:none; border-radius:50%; width:43px; height:43px; font-size:18px; cursor:pointer; flex-shrink:0;">
+        ➤
+    </button>
+
+    <!-- Hidden File Inputs -->
+    <input type="file" id="attachmentFileInput" hidden>
+    <input type="file" id="cameraFileInput" accept="image/*" capture="environment" hidden>
+    <input type="file" id="galleryFileInput" accept="image/*" hidden>
+
+</div>
         </div>
 
     </div>
@@ -757,6 +806,20 @@ select option { background: #0B1020; color: #F4F7FF; }
     } catch(e) { alert("Error translating"); }
 });
 
+// Emoji Picker
+const emojiBtn = document.getElementById('emojiBtn');
+const textInput = document.getElementById('textInput');
+
+const emojiList = ['😊','😂','❤️','😍','👍','🙏','🎉','🔥','😢','😘','🤔','👏','🌹','🥰','😎','💯'];
+
+emojiBtn.addEventListener('click', () => {
+    const emoji = prompt('Choose an emoji:\n' + emojiList.join(' '));
+
+    if (emoji && emojiList.includes(emoji)) {
+        textInput.value += emoji;
+        textInput.focus();
+    }
+});
         // Mic
         if (window.SpeechRecognition || window.webkitSpeechRecognition) {
             const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
