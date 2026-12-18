@@ -654,7 +654,38 @@ select option { background: #0B1020; color: #F4F7FF; }
         style="background:#00BFA6; color:white; border:none; border-radius:50%; width:43px; height:43px; font-size:18px; cursor:pointer; flex-shrink:0;">
         ➤
     </button>
+<!-- Emoji Picker Panel -->
+<div id="emojiPanel" style="
+    display:none;
+    position:absolute;
+    bottom:60px;
+    left:10px;
+    width:280px;
+    max-width:90vw;
+    max-height:260px;
+    overflow-y:auto;
+    background:#18243A;
+    border:1px solid #34445F;
+    border-radius:14px;
+    padding:12px;
+    z-index:1000;
+    box-shadow:0 5px 20px rgba(0,0,0,0.4);
+">
+    <input
+        type="text"
+        id="emojiSearch"
+        placeholder="Search emoji..."
+        style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; background:#0B1220; color:white; border:1px solid #34445F; margin-bottom:10px;"
+    >
 
+    <div id="emojiList" style="
+        display:grid;
+        grid-template-columns:repeat(7,1fr);
+        gap:8px;
+        font-size:25px;
+        text-align:center;
+    "></div>
+</div>
     <!-- Hidden File Inputs -->
     <input type="file" id="attachmentFileInput" hidden>
     <input type="file" id="cameraFileInput" accept="image/*" capture="environment" hidden>
@@ -806,20 +837,86 @@ select option { background: #0B1020; color: #F4F7FF; }
     } catch(e) { alert("Error translating"); }
 });
 
-// Emoji Picker
+// Emoji Picker - VoiceBridge AI
 const emojiBtn = document.getElementById('emojiBtn');
-const textInput = document.getElementById('textInput');
+const emojiPanel = document.getElementById('emojiPanel');
+const emojiSearch = document.getElementById('emojiSearch');
+const emojiListContainer = document.getElementById('emojiList');
+const messageInput = document.getElementById('textInput');
 
-const emojiList = ['😊','😂','❤️','😍','👍','🙏','🎉','🔥','😢','😘','🤔','👏','🌹','🥰','😎','💯'];
+const emojiData = [
+    {e:'😊',n:'smile',c:'Faces'},
+    {e:'😂',n:'laugh',c:'Faces'},
+    {e:'❤️',n:'love',c:'Hearts'},
+    {e:'😍',n:'heart eyes',c:'Faces'},
+    {e:'😘',n:'kiss',c:'Faces'},
+    {e:'🥰',n:'love face',c:'Faces'},
+    {e:'😎',n:'cool',c:'Faces'},
+    {e:'🤔',n:'thinking',c:'Faces'},
+    {e:'😢',n:'sad',c:'Faces'},
+    {e:'😭',n:'cry',c:'Faces'},
+    {e:'👏',n:'clap',c:'Hands'},
+    {e:'👍',n:'thumbs up',c:'Hands'},
+    {e:'🙏',n:'pray',c:'Hands'},
+    {e:'👋',n:'hello',c:'Hands'},
+    {e:'🔥',n:'fire',c:'Objects'},
+    {e:'🎉',n:'party',c:'Objects'},
+    {e:'🌹',n:'rose',c:'Nature'},
+    {e:'🌸',n:'flower',c:'Nature'},
+    {e:'🐱',n:'cat',c:'Animals'},
+    {e:'🐶',n:'dog',c:'Animals'},
+    {e:'🍕',n:'pizza',c:'Food'},
+    {e:'🍔',n:'burger',c:'Food'},
+    {e:'⚽',n:'football',c:'Activities'},
+    {e:'🎵',n:'music',c:'Activities'}
+];
+
+function showEmojis(category = 'All', search = '') {
+    emojiListContainer.innerHTML = '';
+
+    const filtered = emojiData.filter(item =>
+        (category === 'All' || item.c === category) &&
+        (item.n.includes(search.toLowerCase()) || item.e.includes(search))
+    );
+
+    filtered.forEach(item => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = item.e;
+        btn.title = item.n;
+        btn.style.cssText =
+            'background:none;border:none;font-size:25px;cursor:pointer;padding:4px;';
+
+        btn.addEventListener('click', () => {
+            messageInput.value += item.e;
+            messageInput.focus();
+        });
+
+        emojiListContainer.appendChild(btn);
+    });
+}
+
+let selectedCategory = 'All';
 
 emojiBtn.addEventListener('click', () => {
-    const emoji = prompt('Choose an emoji:\n' + emojiList.join(' '));
+    emojiPanel.style.display =
+        emojiPanel.style.display === 'none' ? 'block' : 'none';
 
-    if (emoji && emojiList.includes(emoji)) {
-        textInput.value += emoji;
-        textInput.focus();
+    showEmojis(selectedCategory, emojiSearch.value);
+});
+
+emojiSearch.addEventListener('input', () => {
+    showEmojis(selectedCategory, emojiSearch.value);
+});
+
+document.addEventListener('click', (event) => {
+    if (!emojiPanel.contains(event.target) &&
+        !emojiBtn.contains(event.target)) {
+        emojiPanel.style.display = 'none';
     }
 });
+
+showEmojis();
         // Mic
         if (window.SpeechRecognition || window.webkitSpeechRecognition) {
             const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
