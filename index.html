@@ -739,16 +739,30 @@ select option { background: #0B1020; color: #F4F7FF; }
             } catch (error) { err.innerText = error.message; err.style.display = 'block'; }
         });
 
-        onAuthStateChanged(auth, (user) => {
-            if (user) { 
-                document.getElementById('authScreen').style.display = 'none'; 
-                document.getElementById('mainApp').style.display = 'flex'; 
-                document.getElementById('profileName').value = user.displayName || '';
-            } else { 
-                document.getElementById('authScreen').style.display = 'flex'; 
-                document.getElementById('mainApp').style.display = 'none'; 
-            }
-        });
+        let stopMessagesListener = null;
+
+onAuthStateChanged(auth, (user) => {
+    if (user) {
+        document.getElementById('authScreen').style.display = 'none';
+        document.getElementById('mainApp').style.display = 'flex';
+        document.getElementById('profileName').value = user.displayName || '';
+
+        if (stopMessagesListener) {
+            stopMessagesListener();
+        }
+
+        stopMessagesListener = loadMessages();
+
+    } else {
+        if (stopMessagesListener) {
+            stopMessagesListener();
+            stopMessagesListener = null;
+        }
+
+        document.getElementById('authScreen').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'none';
+    }
+});
 
         window.logout = () => signOut(auth);
 
@@ -791,7 +805,7 @@ select option { background: #0B1020; color: #F4F7FF; }
     const container = document.getElementById('chatContainer');
     container.innerHTML = '<div style="color: white; text-align: center; margin-top: 20px;">Loading...</div>';
     
-    onSnapshot(query(messagesRef, orderBy("timestamp")), (snap) => {
+    return onSnapshot(query(messagesRef, orderBy("timestamp")), (snap) => {
         container.innerHTML = '';
         if(snap.empty) container.innerHTML = '<div style="color: white; text-align: center; margin-top: 20px;">No messages.</div>';
         
@@ -800,8 +814,8 @@ select option { background: #0B1020; color: #F4F7FF; }
             const div = document.createElement('div');
             
             // Check sender to apply left/right bubble style
-            const isSenderA = data.sender === 'A';
-            div.className = isSenderA ? 'message msg-a' : 'message msg-b';
+            const isMine = data.senderUid === auth.currentUser?.uid;
+            div.className = isMine ? 'message msg-b' : 'message msg-a';
             
             div.innerHTML = `
                 <div class="original">${data.original || ''}</div>
@@ -827,6 +841,7 @@ select option { background: #0B1020; color: #F4F7FF; }
         // Save with Sender 'A' and current Time
         await addDoc(messagesRef, { 
             sender: 'A', 
+            senderUid: auth.currentUser.uid,
             original: text, 
             translated: translated, 
             time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
