@@ -108,19 +108,19 @@
 
     /* ========== CHAT SCREEN - PREMIUM REDESIGN ========== */
 /* --- CHAT BUBBLES --- */
-.message { 
-    max-width: 85%; 
-    padding: 10px 14px; 
-    border-radius: 12px; 
-    font-size: 15px; 
-    line-height: 1.4; 
-    word-wrap: break-word; 
-    display: flex; 
-    flex-direction: column; 
-    gap: 5px; 
-    position: relative; 
-    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-    margin-bottom: 5px;
+.message {
+    max-width: 80%;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.3;
+    word-wrap: break-word;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    position: relative;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    margin-bottom: 2px;
 }
 .msg-a { align-self: flex-start; background: #202B3E; border: 1px solid #29364B; border-top-left-radius: 2px; }
 .msg-b { align-self: flex-end; background: #123849; border: 1px solid #00BFA6; border-top-right-radius: 2px; }
@@ -253,50 +253,44 @@ select option { background: #0B1020; color: #F4F7FF; }
 
 /* Incoming (Left) */
 .msg-a {
-    align-self: flex-start;
+    align-self: flex-end;
     background: #202B3E;
     border-color: #29364B;
-    border-top-left-radius: 4px;
+    border-top-right-radius: 4px;
     color: #F4F7FF;
+}
+.msg-a .original {
+    color: #9AA8C2;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
 }
 
 /* Outgoing (Right) */
 .msg-b {
-    align-self: flex-end;
-    background: #123849;
+    align-self: flex-start;
+    background: linear-gradient(135deg, #00BFA6 0%, #22D3EE 100%);
     border-color: #00BFA6;
-    border-top-right-radius: 4px;
-    color: #F4F7FF;
+    border-top-left-radius: 4px;
+    color: #0B1020;
+    box-shadow: 0 4px 15px rgba(0, 191, 166, 0.3);
 }
 
 /* Original Text */
 .message .original {
-    font-size: 14px;
-    font-style: italic;
-    color: #9AA8C2;
-    padding-bottom: 6px;
-    margin-bottom: 6px;
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-    direction: auto; /* Respects Urdu/Arabic RTL and English LTR */
+    font-size: 11px;
+    padding-bottom: 2px;
+    margin-bottom: 2px;
 }
 
 /* Translated Text */
 .message .translated {
-    font-size: 18px;
+    font-size: 14px;
     font-weight: 500;
-    color: #F4F7FF;
-    direction: auto;
 }
 
 /* Message Meta (Time/Checkmarks) */
 .msg-meta {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    gap: 4px;
-    font-size: 11px;
-    color: #9AA8C2;
-    margin-top: 6px;
+    font-size: 9px;
+    margin-top: 1px;
 }
 .msg-b .msg-meta { color: rgba(255,255,255,0.6); }
 .checkmark { font-size: 14px; color: #9AA8C2; }
@@ -372,22 +366,30 @@ select option { background: #0B1020; color: #F4F7FF; }
     #callScreen { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100dvh; background: #0B1020; z-index: 9999; flex-direction: column; }
 .call-container { width: 100%; height: 100%; position: relative; display: flex; justify-content: center; align-items: center; }
 #remoteVideo { width: 100%; height: 100%; object-fit: cover; background: black; }
-#localVideo { 
-    position: absolute; 
-    bottom: 120px; 
-    right: 20px; 
-    width: 110px; 
-    height: 160px; 
-    border-radius: 12px; 
-    border: 2px solid #22D3EE; 
-    object-fit: cover; 
-    background: #333; 
-    z-index: 10; 
-    box-shadow: 0 5px 20px rgba(34, 211, 238, 0.4); 
-    cursor: pointer; 
-    transition: all 0.3s ease; 
+#localVideo {
+    position: absolute;
+    bottom: 120px;
+    right: 20px;
+    width: 110px;
+    height: 160px;
+    border-radius: 12px;
+    border: 2px solid #22D3EE;
+    object-fit: cover;
+    background: #333;
+    z-index: 10;
+    box-shadow: 0 5px 20px rgba(34, 211, 238, 0.4);
+    cursor: pointer;
+    transition: all 0.3s ease;
 }
-.call-controls { position: absolute; bottom: 40px; width: 100%; display: flex; justify-content: center; gap: 40px; z-index: 20; }
+.call-controls {
+    position: absolute;
+    bottom: 40px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    z-index: 1000;
+}
 .end-call-btn { background: #F87171; color: white; border: none; border-radius: 50%; width: 65px; height: 65px; font-size: 28px; cursor: pointer; display: flex; justify-content: center; align-items: center; box-shadow: 0 4px 20px rgba(248, 113, 113, 0.6); }
 .end-call-btn:active { transform: scale(0.9); }
 
@@ -412,7 +414,7 @@ select option { background: #0B1020; color: #F4F7FF; }
         
         <!-- Video UI -->
         <div id="remoteVideo" style="width: 100%; height: 100%; object-fit: cover; background: black; display: none;"></div>
-        <div id="localVideo" style="position: absolute; bottom: 120px; right: 20px; width: 110px; height: 160px; border-radius: 12px; border: 2px solid #22D3EE; object-fit: cover; background: #333; z-index: 10; cursor: pointer; display: none;"></div>
+        <div id="localVideo" onclick="toggleFullScreenVideo()" style="position: absolute; bottom: 120px; right: 20px; width: 110px; height: 160px; border-radius: 12px; border: 2px solid #22D3EE; object-fit: cover; background: #333; z-index: 10; box-shadow: 0 4px 15px rgba(248, 113, 113, 0.5); cursor: pointer;"></div>
     </div>
     
     <div class="call-controls" style="position: absolute; bottom: 40px; width: 100%; display: flex; justify-content: center; z-index: 20;">
@@ -607,85 +609,29 @@ select option { background: #0B1020; color: #F4F7FF; }
 </select>
             </div>
             <div id="chatContainer" style="flex: 1; min-height: 0; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;"></div>
-            <div class="bottom-bar" style="display:flex; background:#151D30; padding:10px; gap:6px; align-items:center; border-top:1px solid #29364B;">
+            <!-- WHATSAPP-STYLE MESSAGE COMPOSER -->
+<div class="bottom-bar" id="bottomBar" style="display: flex; align-items: center; gap: 8px; padding: 10px; background: #0B1220; border-top: 1px solid #29364B;">
+    <!-- Left: Emoji -->
+    <button id="emojiBtn" style="background: none; border: none; font-size: 24px; color: #22D3EE; cursor: pointer; padding: 5px;">😊</button>
 
-    <!-- Emoji Button -->
-    <button id="emojiBtn" type="button" title="Emoji"
-        style="background:none; border:none; font-size:23px; cursor:pointer; color:white;">
-        😊
-    </button>
+    <!-- Middle: Input with Attachment and Camera inside -->
+    <div style="flex: 1; display: flex; align-items: center; background: #151D30; border: 1px solid #29364B; border-radius: 24px; padding: 4px 10px; gap: 6px;">
+        <input type="text" id="textInput" placeholder="Message..." style="flex: 1; background: transparent; border: none; color: white; outline: none; font-size: 15px; padding: 8px;">
+        
+        <!-- Attachment Button -->
+        <button id="attachBtn" style="background: none; border: none; font-size: 20px; color: #9AA8C2; cursor: pointer;">📎</button>
+        
+        <!-- Camera Button -->
+        <button id="cameraBtn" style="background: none; border: none; font-size: 20px; color: #9AA8C2; cursor: pointer;">📷</button>
+    </div>
 
-    <!-- Message Input -->
-    <input type="text" id="textInput" placeholder="Message..."
-        style="flex:1; min-width:0; padding:12px; border:1px solid #29364B; border-radius:22px; background:#0B1020; color:white; outline:none;">
-
-    <!-- Attachment Button -->
-    <button id="attachBtn" type="button" title="Attachments"
-        style="background:none; border:none; font-size:21px; cursor:pointer; color:#22D3EE;">
-        📎
-    </button>
-
-    <!-- Camera Button -->
-    <button id="cameraBtn" type="button" title="Camera"
-        style="background:none; border:none; font-size:21px; cursor:pointer; color:white;">
-        📷
-    </button>
-
-    <!-- Gallery Button -->
-    <button id="galleryBtn" type="button" title="Gallery"
-        style="background:none; border:none; font-size:21px; cursor:pointer; color:white;">
-        🖼️
-    </button>
-
-    <!-- Speech to Text -->
-    <button id="micBtn" type="button" title="Speech to Text"
-        style="background:none; border:none; font-size:21px; cursor:pointer; color:#22D3EE;">
-        🎤
-    </button>
-
-    <!-- Voice Recording -->
-    <button id="recordBtn" type="button" title="Record Voice Message"
-        style="background:none; border:none; font-size:21px; cursor:pointer; color:#F87171;">
-        🎙️
-    </button>
-
-    <!-- Send Button -->
-    <button id="sendBtn" type="button"
-        style="background:#00BFA6; color:white; border:none; border-radius:50%; width:43px; height:43px; font-size:18px; cursor:pointer; flex-shrink:0;">
-        ➤
-    </button>
-<!-- Emoji Picker Panel -->
-<div id="emojiPanel" style="
-    display:none;
-    position:absolute;
-    bottom:60px;
-    left:10px;
-    width:280px;
-    max-width:90vw;
-    max-height:260px;
-    overflow-y:auto;
-    background:#18243A;
-    border:1px solid #34445F;
-    border-radius:14px;
-    padding:12px;
-    z-index:1000;
-    box-shadow:0 5px 20px rgba(0,0,0,0.4);
-">
-    <input
-        type="text"
-        id="emojiSearch"
-        placeholder="Search emoji..."
-        style="width:100%; box-sizing:border-box; padding:10px; border-radius:8px; background:#0B1220; color:white; border:1px solid #34445F; margin-bottom:10px;"
-    >
-
-    <div id="emojiList" style="
-        display:grid;
-        grid-template-columns:repeat(7,1fr);
-        gap:8px;
-        font-size:25px;
-        text-align:center;
-    "></div>
+    <!-- Right: Mic / Send Toggle -->
+    <button id="micSendBtn" style="background: #00BFA6; color: white; border: none; border-radius: 50%; width: 45px; height: 45px; font-size: 20px; cursor: pointer; display: flex; justify-content: center; align-items: center;">🎤</button>
 </div>
+
+<!-- Hidden file inputs for Gallery and Camera -->
+<input type="file" id="galleryInput" accept="image/*,video/*" style="display: none;">
+<input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;">
     <!-- Hidden File Inputs -->
     <input type="file" id="attachmentFileInput" hidden>
     <input type="file" id="cameraFileInput" accept="image/*" capture="environment" hidden>
@@ -1157,6 +1103,86 @@ if (window.SpeechRecognition || window.webkitSpeechRecognition) {
         micBtn.style.background = 'none';
     };
 }
+   // --- FULL SCREEN LOCAL VIDEO TOGGLE ---
+window.toggleFullScreenVideo = function() {
+    const localVideo = document.getElementById('localVideo');
+    const endCallBtn = document.querySelector('.call-controls');
+    
+    if (localVideo.style.width === '100%') {
+        // Revert to small
+        localVideo.style.width = '110px';
+        localVideo.style.height = '160px';
+        localVideo.style.bottom = '120px';
+        localVideo.style.right = '20px';
+        localVideo.style.zIndex = '10';
+        endCallBtn.style.zIndex = '1000';
+    } else {
+        // Full screen
+        localVideo.style.width = '100%';
+        localVideo.style.height = '100%';
+        localVideo.style.bottom = '0';
+        localVideo.style.right = '0';
+        localVideo.style.zIndex = '999';
+        endCallBtn.style.zIndex = '1000';
+    }
+};
+   // --- WHATSAPP COMPOSER LOGIC ---
+const textInputEl = document.getElementById('textInput');
+const micSendBtn = document.getElementById('micSendBtn');
+const emojiBtn = document.getElementById('emojiBtn');
+const attachBtn = document.getElementById('attachBtn');
+const cameraBtn = document.getElementById('cameraBtn');
+const galleryInput = document.getElementById('galleryInput');
+const cameraInput = document.getElementById('cameraInput');
+
+// 1. Mic/Send Toggle based on input
+textInputEl.addEventListener('input', () => {
+    const hasText = textInputEl.value.trim().length > 0;
+    micSendBtn.innerText = hasText ? '➤' : '🎤';
+});
+
+// 2. Mic / Send click
+micSendBtn.addEventListener('click', () => {
+    const hasText = textInputEl.value.trim().length > 0;
+    if (hasText) {
+        // Trigger the send button logic
+        const sendBtnHidden = document.getElementById('sendBtn');
+        if (sendBtnHidden) sendBtnHidden.click();
+        micSendBtn.innerText = '🎤';
+    } else {
+        // Start voice recording (Mic)
+        const micBtnOld = document.getElementById('micBtn');
+        if (micBtnOld) micBtnOld.click();
+    }
+});
+
+// 3. Emoji button (placeholder - focuses text box)
+emojiBtn.addEventListener('click', () => {
+    textInputEl.focus();
+});
+
+// 4. Attachment button opens gallery
+attachBtn.addEventListener('click', () => {
+    galleryInput.click();
+});
+
+// 5. Camera button opens camera
+cameraBtn.addEventListener('click', () => {
+    cameraInput.click();
+});
+
+// 6. Handle selected media (placeholder)
+galleryInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+        alert("Gallery media selected: " + e.target.files[0].name + "\n(Upload logic coming soon)");
+    }
+});
+
+cameraInput.addEventListener('change', (e) => {
+    if (e.target.files.length > 0) {
+        alert("Camera photo captured!");
+    }
+});
    </script>
 </body>
 </html>
