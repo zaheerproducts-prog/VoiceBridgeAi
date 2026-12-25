@@ -1126,7 +1126,59 @@ window.toggleFullScreenVideo = function() {
         endCallBtn.style.zIndex = '1000';
     }
 };
-   
+  // --- WHATSAPP COMPOSER LOGIC (v2 - no duplicates) ---
+const textInputEl = document.getElementById('textInput');
+const micSendBtn = document.getElementById('micSendBtn');
+const attachBtn = document.getElementById('attachBtn');
+const cameraBtn = document.getElementById('cameraBtn');
+const galleryInput = document.getElementById('galleryInput');
+const cameraInput = document.getElementById('cameraInput');
+
+// 1. Mic / Send toggle based on input
+if (textInputEl && micSendBtn) {
+    textInputEl.addEventListener('input', () => {
+        const hasText = textInputEl.value.trim().length > 0;
+        micSendBtn.innerText = hasText ? '➤' : '🎤';
+    });
+
+    micSendBtn.addEventListener('click', () => {
+        const hasText = textInputEl.value.trim().length > 0;
+        if (hasText) {
+            // Trigger the send button logic (if a sendBtn exists)
+            const sendBtnOld = document.getElementById('sendBtn');
+            if (sendBtnOld) sendBtnOld.click();
+            micSendBtn.innerText = '🎤';
+        } else {
+            // Trigger the mic logic (if a micBtn exists)
+            const micBtnOld = document.getElementById('micBtn');
+            if (micBtnOld) micBtnOld.click();
+        }
+    });
+}
+
+// 2. Attachment & Camera
+if (attachBtn && galleryInput) {
+    attachBtn.addEventListener('click', () => galleryInput.click());
+}
+if (cameraBtn && cameraInput) {
+    cameraBtn.addEventListener('click', () => cameraInput.click());
+}
+
+// 3. Handle selected media (placeholder)
+if (galleryInput) {
+    galleryInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            alert("Gallery media selected: " + e.target.files[0].name);
+        }
+    });
+}
+if (cameraInput) {
+    cameraInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            alert("Camera photo captured!");
+        }
+    });
+} 
    </script>
 </body>
 </html>
