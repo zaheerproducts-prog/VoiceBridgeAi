@@ -609,24 +609,28 @@ select option { background: #0B1020; color: #F4F7FF; }
 </select>
             </div>
             <div id="chatContainer" style="flex: 1; min-height: 0; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;"></div>
-            <!-- WHATSAPP-STYLE MESSAGE COMPOSER -->
-<div class="bottom-bar" id="bottomBar" style="display: flex; align-items: center; gap: 8px; padding: 10px; background: #0B1220; border-top: 1px solid #29364B;">
-    <!-- Left: Emoji -->
-    <button id="emojiBtn" style="background: none; border: none; font-size: 24px; color: #22D3EE; cursor: pointer; padding: 5px;">😊</button>
+<!-- WhatsApp Style Composer -->
+<div class="bottom-bar">
+    <!-- Hidden file inputs -->
+    <input type="file" id="galleryInput" accept="image/*,video/*" style="display: none;">
+    <input type="file" id="cameraInput" accept="image/*" capture="environment" style="display: none;">
 
-    <!-- Middle: Input with Attachment and Camera inside -->
-    <div style="flex: 1; display: flex; align-items: center; background: #151D30; border: 1px solid #29364B; border-radius: 24px; padding: 4px 10px; gap: 6px;">
-        <input type="text" id="textInput" placeholder="Message..." style="flex: 1; background: transparent; border: none; color: white; outline: none; font-size: 15px; padding: 8px;">
-        
-        <!-- Attachment Button -->
-        <button id="attachBtn" style="background: none; border: none; font-size: 20px; color: #9AA8C2; cursor: pointer;">📎</button>
-        
-        <!-- Camera Button -->
-        <button id="cameraBtn" style="background: none; border: none; font-size: 20px; color: #9AA8C2; cursor: pointer;">📷</button>
+    <!-- Emoji Button -->
+    <button class="icon-btn" id="emojiBtn" title="Emoji">😊</button>
+
+    <!-- Attachment Button -->
+    <button class="icon-btn" id="attachBtn" title="Attach">📎</button>
+
+    <!-- Text Input -->
+    <div class="input-wrapper">
+        <textarea id="textInput" placeholder="Message..." rows="1"></textarea>
     </div>
 
-    <!-- Right: Mic / Send Toggle -->
-    <button id="micSendBtn" style="background: #00BFA6; color: white; border: none; border-radius: 50%; width: 45px; height: 45px; font-size: 20px; cursor: pointer; display: flex; justify-content: center; align-items: center;">🎤</button>
+    <!-- Camera Button -->
+    <button class="icon-btn" id="cameraBtn" title="Camera">📷</button>
+
+    <!-- Mic / Send Button -->
+    <button class="send-btn" id="micSendBtn">🎤</button>
 </div>
 
 <!-- Hidden file inputs for Gallery and Camera -->
@@ -865,9 +869,12 @@ emojiBtn.addEventListener('click', () => {
     showEmojis(selectedCategory, emojiSearch.value);
 });
 
-emojiSearch.addEventListener('input', () => {
-    showEmojis(selectedCategory, emojiSearch.value);
-});
+const emojiSearch = document.getElementById('emojiSearch');
+if (emojiSearch) {
+    emojiSearch.addEventListener('input', () => {
+        showEmojis(selectedCategory, emojiSearch.value);
+    });
+}
 
 document.addEventListener('click', (event) => {
     if (!emojiPanel.contains(event.target) &&
@@ -1125,51 +1132,79 @@ window.toggleFullScreenVideo = function() {
         endCallBtn.style.zIndex = '1000';
     }
 };
- // --- WHATSAPP COMPOSER LOGIC (v3) ---
+ // --- WHATSAPP COMPOSER LOGIC (Safe Version) ---
 const textInputEl = document.getElementById('textInput');
 const micSendBtn = document.getElementById('micSendBtn');
 const attachBtn = document.getElementById('attachBtn');
 const cameraBtn = document.getElementById('cameraBtn');
 const galleryInput = document.getElementById('galleryInput');
 const cameraInput = document.getElementById('cameraInput');
+const emojiBtn = document.getElementById('emojiBtn');
 
+// 1. Mic / Send toggle
 if (textInputEl && micSendBtn) {
     textInputEl.addEventListener('input', () => {
         const hasText = textInputEl.value.trim().length > 0;
         micSendBtn.innerText = hasText ? '➤' : '🎤';
     });
 
-    micSendBtn.addEventListener('click', async () => {
-        const text = textInputEl.value.trim();
-        if (text.length > 0) {
-            textInputEl.value = '';
+    micSendBtn.addEventListener('click', () => {
+        const hasText = textInputEl.value.trim().length > 0;
+        if (hasText) {
+            // Send the message
+            const sendBtnOld = document.getElementById('sendBtn');
+            if (sendBtnOld) {
+                sendBtnOld.click();
+            } else {
+                // Fallback if sendBtn doesn't exist
+                textInputEl.dispatchEvent(new Event('keydown'));
+            }
             micSendBtn.innerText = '🎤';
-            try {
-                const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${document.getElementById('langA').value.split('-')[0]}|${document.getElementById('langB').value.split('-')[0]}`);
-                const data = await res.json();
-                const translated = data.responseData.translatedText;
-                await addDoc(messagesRef, { 
-                    sender: 'A', 
-                    senderUid: auth.currentUser.uid,
-                    original: text, 
-                    translated: translated, 
-                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                    timestamp: Date.now() 
-                });
-                speak(translated, document.getElementById('langB').value);
-            } catch(e) { alert("Error translating"); }
+            textInputEl.value = '';
         } else {
+            // Start microphone
             const micBtnOld = document.getElementById('micBtn');
             if (micBtnOld) micBtnOld.click();
         }
     });
 }
 
-if (attachBtn && galleryInput) {
-    attachBtn.addEventListener('click', () => galleryInput.click());
+// 2. Emoji button
+if (emojiBtn && textInputEl) {
+    emojiBtn.addEventListener('click', () => {
+        textInputEl.focus();
+    });
 }
+
+// 3. Attachment button
+if (attachBtn && galleryInput) {
+    attachBtn.addEventListener('click', () => {
+        galleryInput.click();
+    });
+}
+
+// 4. Camera button
 if (cameraBtn && cameraInput) {
-    cameraBtn.addEventListener('click', () => cameraInput.click());
+    cameraBtn.addEventListener('click', () => {
+        cameraInput.click();
+    });
+}
+
+// 5. When user selects a file
+if (galleryInput) {
+    galleryInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            alert("Gallery file selected: " + e.target.files[0].name);
+        }
+    });
+}
+
+if (cameraInput) {
+    cameraInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            alert("Camera photo captured!");
+        }
+    });
 }
    </script>
 </body>
