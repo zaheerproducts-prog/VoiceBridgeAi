@@ -1126,63 +1126,7 @@ window.toggleFullScreenVideo = function() {
         endCallBtn.style.zIndex = '1000';
     }
 };
-   // --- WHATSAPP COMPOSER LOGIC ---
-const textInputEl = document.getElementById('textInput');
-const micSendBtn = document.getElementById('micSendBtn');
-const emojiBtn = document.getElementById('emojiBtn');
-const attachBtn = document.getElementById('attachBtn');
-const cameraBtn = document.getElementById('cameraBtn');
-const galleryInput = document.getElementById('galleryInput');
-const cameraInput = document.getElementById('cameraInput');
-
-// 1. Mic/Send Toggle based on input
-textInputEl.addEventListener('input', () => {
-    const hasText = textInputEl.value.trim().length > 0;
-    micSendBtn.innerText = hasText ? '➤' : '🎤';
-});
-
-// 2. Mic / Send click
-micSendBtn.addEventListener('click', () => {
-    const hasText = textInputEl.value.trim().length > 0;
-    if (hasText) {
-        // Trigger the send button logic
-        const sendBtnHidden = document.getElementById('sendBtn');
-        if (sendBtnHidden) sendBtnHidden.click();
-        micSendBtn.innerText = '🎤';
-    } else {
-        // Start voice recording (Mic)
-        const micBtnOld = document.getElementById('micBtn');
-        if (micBtnOld) micBtnOld.click();
-    }
-});
-
-// 3. Emoji button (placeholder - focuses text box)
-emojiBtn.addEventListener('click', () => {
-    textInputEl.focus();
-});
-
-// 4. Attachment button opens gallery
-attachBtn.addEventListener('click', () => {
-    galleryInput.click();
-});
-
-// 5. Camera button opens camera
-cameraBtn.addEventListener('click', () => {
-    cameraInput.click();
-});
-
-// 6. Handle selected media (placeholder)
-galleryInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) {
-        alert("Gallery media selected: " + e.target.files[0].name + "\n(Upload logic coming soon)");
-    }
-});
-
-cameraInput.addEventListener('change', (e) => {
-    if (e.target.files.length > 0) {
-        alert("Camera photo captured!");
-    }
-});
+   
    </script>
 </body>
 </html>
