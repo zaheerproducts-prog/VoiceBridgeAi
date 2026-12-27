@@ -1123,21 +1123,23 @@ window.toggleFullScreenVideo = function() {
         endCallBtn.style.zIndex = '1000';
     }
 };
- // --- WHATSAPP COMPOSER LOGIC (v3 - Fixed) ---
+ // --- WHATSAPP COMPOSER LOGIC (v4 - Final) ---
 const textInputEl = document.getElementById('textInput');
 const micSendBtn = document.getElementById('micSendBtn');
 const attachBtn = document.getElementById('attachBtn');
 const cameraBtn = document.getElementById('cameraBtn');
 const galleryInput = document.getElementById('galleryInput');
 const cameraInput = document.getElementById('cameraInput');
+const emojiBtnNew = document.getElementById('emojiBtn');
 
-// 1. Mic / Send toggle based on text
+// 1. Mic/Send toggle based on text
 if (textInputEl && micSendBtn) {
     textInputEl.addEventListener('input', () => {
         const hasText = textInputEl.value.trim().length > 0;
         micSendBtn.innerText = hasText ? '➤' : '🎤';
     });
 
+    // 2. Send / Mic click
     micSendBtn.addEventListener('click', async () => {
         const text = textInputEl.value.trim();
         if (text.length > 0) {
@@ -1155,7 +1157,10 @@ if (textInputEl && micSendBtn) {
                     time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
                     timestamp: Date.now() 
                 });
-                speak(translated, document.getElementById('langB').value);
+                // Speak
+                const u = new SpeechSynthesisUtterance(translated);
+                u.lang = document.getElementById('langB').value;
+                window.speechSynthesis.speak(u);
             } catch(e) { alert("Error translating"); }
         } else {
             const micBtnOld = document.getElementById('micBtn');
@@ -1164,7 +1169,12 @@ if (textInputEl && micSendBtn) {
     });
 }
 
-// 2. Attachment & Camera
+// 3. Emoji button (focuses input)
+if (emojiBtnNew && textInputEl) {
+    emojiBtnNew.addEventListener('click', () => textInputEl.focus());
+}
+
+// 4. Attachment & Camera
 if (attachBtn && galleryInput) {
     attachBtn.addEventListener('click', () => galleryInput.click());
 }
