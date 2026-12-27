@@ -794,87 +794,9 @@ if (sendBtnEl) {
     });
 }
 
-// Emoji Picker - VoiceBridge AI
-const emojiPanel = document.getElementById('emojiPanel');
-const emojiListContainer = document.getElementById('emojiList');
-const messageInput = document.getElementById('textInput');
 
-const emojiData = [
-    {e:'😊',n:'smile',c:'Faces'},
-    {e:'😂',n:'laugh',c:'Faces'},
-    {e:'❤️',n:'love',c:'Hearts'},
-    {e:'😍',n:'heart eyes',c:'Faces'},
-    {e:'😘',n:'kiss',c:'Faces'},
-    {e:'🥰',n:'love face',c:'Faces'},
-    {e:'😎',n:'cool',c:'Faces'},
-    {e:'🤔',n:'thinking',c:'Faces'},
-    {e:'😢',n:'sad',c:'Faces'},
-    {e:'😭',n:'cry',c:'Faces'},
-    {e:'👏',n:'clap',c:'Hands'},
-    {e:'👍',n:'thumbs up',c:'Hands'},
-    {e:'🙏',n:'pray',c:'Hands'},
-    {e:'👋',n:'hello',c:'Hands'},
-    {e:'🔥',n:'fire',c:'Objects'},
-    {e:'🎉',n:'party',c:'Objects'},
-    {e:'🌹',n:'rose',c:'Nature'},
-    {e:'🌸',n:'flower',c:'Nature'},
-    {e:'🐱',n:'cat',c:'Animals'},
-    {e:'🐶',n:'dog',c:'Animals'},
-    {e:'🍕',n:'pizza',c:'Food'},
-    {e:'🍔',n:'burger',c:'Food'},
-    {e:'⚽',n:'football',c:'Activities'},
-    {e:'🎵',n:'music',c:'Activities'}
-];
 
-function showEmojis(category = 'All', search = '') {
-    emojiListContainer.innerHTML = '';
 
-    const filtered = emojiData.filter(item =>
-        (category === 'All' || item.c === category) &&
-        (item.n.includes(search.toLowerCase()) || item.e.includes(search))
-    );
-
-    filtered.forEach(item => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.textContent = item.e;
-        btn.title = item.n;
-        btn.style.cssText =
-            'background:none;border:none;font-size:25px;cursor:pointer;padding:4px;';
-
-        btn.addEventListener('click', () => {
-            messageInput.value += item.e;
-            messageInput.focus();
-        });
-
-        emojiListContainer.appendChild(btn);
-    });
-}
-
-let selectedCategory = 'All';
-
-emojiBtn.addEventListener('click', () => {
-    emojiPanel.style.display =
-        emojiPanel.style.display === 'none' ? 'block' : 'none';
-
-    showEmojis(selectedCategory, emojiSearch.value);
-});
-
-const emojiSearch = document.getElementById('emojiSearch');
-if (emojiSearch) {
-    emojiSearch.addEventListener('input', () => {
-        showEmojis(selectedCategory, emojiSearch.value);
-    });
-}
-
-document.addEventListener('click', (event) => {
-    if (!emojiPanel.contains(event.target) &&
-        !emojiBtn.contains(event.target)) {
-        emojiPanel.style.display = 'none';
-    }
-});
-
-showEmojis();
         // Mic
         if (window.SpeechRecognition || window.webkitSpeechRecognition) {
             const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
