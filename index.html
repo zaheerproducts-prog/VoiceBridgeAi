@@ -992,20 +992,29 @@ document.addEventListener('click', function(event) {
         menu.style.display = 'none'; 
     }
 });
-   // --- MICROPHONE / VOICE MESSAGE LOGIC ---
+  // --- MICROPHONE / VOICE MESSAGE LOGIC ---
 if (window.SpeechRecognition || window.webkitSpeechRecognition) {
     const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
     rec.continuous = false;
     rec.interimResults = false;
 
-   
-
     rec.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
-        document.getElementById('textInput').value = transcript;
-        document.getElementById('sendBtn').click(); // Auto-send
+        const inputEl = document.getElementById('textInput');
+        if (inputEl) inputEl.value = transcript;
         rec.stop();
     };
+
+    rec.onend = () => {
+        const micBtnSafe = document.getElementById('micSendBtn');
+        if (micBtnSafe) micBtnSafe.innerText = '🎤';
+    };
+
+    rec.onerror = () => {
+        const micBtnSafe = document.getElementById('micSendBtn');
+        if (micBtnSafe) micBtnSafe.innerText = '🎤';
+    };
+}
 
     
    // --- FULL SCREEN LOCAL VIDEO TOGGLE ---
