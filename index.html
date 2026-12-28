@@ -1089,11 +1089,38 @@ window.toggleFullScreenVideo = function() {
         }
     });
 
-    if (emojiBtnEl) {
-        emojiBtnEl.addEventListener('click', () => {
-            textInputEl.focus();
+    // 3. Emoji button - popup picker
+if (emojiBtnEl) {
+    let emojiPicker = document.getElementById('emojiPickerPopup');
+    if (!emojiPicker) {
+        emojiPicker = document.createElement('div');
+        emojiPicker.id = 'emojiPickerPopup';
+        emojiPicker.style.cssText = 'display:none; position:absolute; bottom:70px; left:10px; background:#151D30; border:1px solid #29364B; border-radius:12px; padding:8px; width:260px; max-height:180px; overflow-y:auto; z-index:9999; font-size:22px; line-height:1.4;';
+        const emojis = ['😊','😂','❤️','👍','🙏','😍','😘','😁','🤔','😢','😡','🎉','🔥','✨','💯','😎','🤗','😴','🥰','😇','🤩','😅','😉','🙂','😌','😋','😜','🤪','🤨','🧐','🥳','😭','😱','🤯','😬','🙄','😏','😒','😔','😞','🫶','👌','🙌','👏','💪','🤝','👋','💜','💙','💚','💛','🧡'];
+        emojis.forEach(e => {
+            const span = document.createElement('span');
+            span.innerText = e;
+            span.style.cssText = 'cursor:pointer; padding:4px; display:inline-block;';
+            span.addEventListener('click', () => {
+                textInputEl.value += e;
+                textInputEl.focus();
+                textInputEl.dispatchEvent(new Event('input'));
+                emojiPicker.style.display = 'none';
+            });
+            emojiPicker.appendChild(span);
         });
+        document.body.appendChild(emojiPicker);
     }
+    emojiBtnEl.addEventListener('click', (e) => {
+        e.stopPropagation();
+        emojiPicker.style.display = (emojiPicker.style.display === 'none' || emojiPicker.style.display === '') ? 'block' : 'none';
+    });
+    document.addEventListener('click', (e) => {
+        if (!emojiPicker.contains(e.target) && e.target !== emojiBtnEl) {
+            emojiPicker.style.display = 'none';
+        }
+    });
+}
 
     if (attachBtn && galleryInput) {
         attachBtn.addEventListener('click', () => galleryInput.click());
