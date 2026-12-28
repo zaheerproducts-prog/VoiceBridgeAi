@@ -783,17 +783,43 @@ if (sendBtnEl) {
 
 
         // Mic
-        if (window.SpeechRecognition || window.webkitSpeechRecognition) {
-            const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
-            document.getElementById('micBtn').addEventListener('click', () => {
+        // Mic logic (safe - uses micSendBtn)
+if (window.SpeechRecognition || window.webkitSpeechRecognition) {
+    const rec = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+    rec.continuous = false;
+    rec.interimResults = false;
+
+    const micBtnSafe = document.getElementById('micSendBtn');
+    if (micBtnSafe) {
+        micBtnSafe.addEventListener('click', () => {
+            // Only start mic if the input is empty (v5 composer handles send when text exists)
+            const inputEl = document.getElementById('textInput');
+            if (inputEl && inputEl.value.trim().length === 0) {
                 rec.lang = document.getElementById('langA').value;
-                rec.start();
-            });
-            rec.onresult = (e) => {
-                document.getElementById('textInput').value = e.results[0][0].transcript;
-                document.getElementById('sendBtn').click();
-            };
-        }
+                try {
+                    rec.start();
+                    micBtnSafe.innerText = '⏺';
+                } catch(e) {}
+            }
+        });
+    }
+
+    rec.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        const inputEl = document.getElementById('textInput');
+        if (inputEl) inputEl.value = text;
+    };
+
+    rec.onend = () => {
+        const micBtnSafe = document.getElementById('micSendBtn');
+        if (micBtnSafe) micBtnSafe.innerText = '🎤';
+    };
+
+    rec.onerror = () => {
+        const micBtnSafe = document.getElementById('micSendBtn');
+        if (micBtnSafe) micBtnSafe.innerText = '🎤';
+    };
+}
 
         function speak(text, lang) {
             const u = new SpeechSynthesisUtterance(text);
