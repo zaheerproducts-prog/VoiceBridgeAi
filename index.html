@@ -1122,12 +1122,67 @@ if (emojiBtnEl) {
     });
 }
 
-    if (attachBtn && galleryInput) {
-        attachBtn.addEventListener('click', () => galleryInput.click());
+    // 4. Attachment & Camera — with Base64 upload
+function handleImageFile(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+        alert("Please select an image file.");
+        return;
     }
-    if (cameraBtn && cameraInput) {
-        cameraBtn.addEventListener('click', () => cameraInput.click());
-    }
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+            const maxW = 800;
+            let w = img.width, h = img.height;
+            if (w > maxW) { h = Math.round(h * (maxW / w)); w = maxW; }
+            const canvas = document.createElement('canvas');
+            canvas.width = w; canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            let quality = 0.6;
+            let dataUrl = canvas.toDataURL('image/jpeg', quality);
+            while (dataUrl.length > 900 * 1024 && quality > 0.2) {
+                quality -= 0.1;
+                dataUrl = canvas.toDataURL('image/jpeg', quality);
+            }
+
+            try {
+                await addDoc(messagesRef, {
+                    sender: 'A',
+                    senderUid: auth.currentUser?.uid || 'unknown',
+                    type: 'image',
+                    imageData: dataUrl,
+                    original: '[Image]',
+                    translated: '[Image]',
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    timestamp: Date.now()
+                });
+            } catch(e) { alert("Image send failed: " + e.message); }
+        };
+        img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+}
+
+if (attachBtn && galleryInput) {
+    attachBtn.addEventListener('click', () => galleryInput.click());
+    galleryInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleImageFile(e.target.files[0]);
+            e.target.value = '';
+        }
+    });
+}
+if (cameraBtn && cameraInput) {
+    cameraBtn.addEventListener('click', () => cameraInput.click());
+    cameraInput.addEventListener('change', (e) => {
+        if (e.target.files.length > 0) {
+            handleImageFile(e.target.files[0]);
+            e.target.value = '';
+        }
+    });
+}
 })();
    </script>
 </body>
