@@ -743,15 +743,40 @@ onAuthStateChanged(auth, (user) => {
             
             // Check sender to apply left/right bubble style
             const isMine = data.senderUid === auth.currentUser?.uid;
-            div.className = isMine ? 'message msg-b' : 'message msg-a';
-            
-            div.innerHTML = `
-                <div class="original">${data.original || ''}</div>
-                <div class="translated">${data.translated || ''}</div>
-                <div class="msg-meta"><span>${data.time || ''}</span><span class="checkmark read">✓✓</span></div>
-            `;
-            container.appendChild(div);
-        });
+    div.className = isMine ? 'message msg-b' : 'message msg-a';
+
+    if (data.type === 'image' && data.imageData) {
+        // Image message
+        div.innerHTML = `
+            <img src="${data.imageData}" style="max-width:220px; border-radius:10px; cursor:pointer; display:block;" />
+            <div class="msg-meta"><span>${data.time || ''}</span><span class="checkmark read">✓✓</span></div>
+        `;
+        const imgEl = div.querySelector('img');
+        if (imgEl) {
+            imgEl.addEventListener('click', (e) => {
+                e.stopPropagation();
+                // Open full-screen overlay
+                const overlay = document.createElement('div');
+                overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.95);z-index:99999;display:flex;justify-content:center;align-items:center;cursor:zoom-out;';
+                const fullImg = document.createElement('img');
+                fullImg.src = data.imageData;
+                fullImg.style.cssText = 'max-width:95%;max-height:95%;border-radius:8px;';
+                overlay.appendChild(fullImg);
+                overlay.addEventListener('click', () => overlay.remove());
+                document.body.appendChild(overlay);
+            });
+        }
+    } else {
+        // Text message
+        div.innerHTML = `
+            <div class="original">${data.original || ''}</div>
+            <div class="translated">${data.translated || ''}</div>
+            <div class="msg-meta"><span>${data.time || ''}</span><span class="checkmark read">✓✓</span></div>
+        `;
+    }
+
+    container.appendChild(div);
+});
         container.scrollTop = container.scrollHeight;
     });
 }
