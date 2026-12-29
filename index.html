@@ -788,6 +788,14 @@ onAuthStateChanged(auth, (user) => {
                 document.body.appendChild(overlay);
             });
         }
+    } else if (data.locationUrl) {
+    // Location message — clickable map link
+    div.innerHTML = `
+        <a href="${data.locationUrl}" target="_blank" style="display:block; text-decoration:none; color:#22D3EE; font-weight:600; padding:6px; background:#202B3E; border-radius:10px; text-align:center;">
+            📍 View Location on Map
+        </a>
+        <div class="msg-meta"><span>${data.time || ''}</span><span class="checkmark read">✓✓</span></div>
+    `;
     } else {
         // Text message
         div.innerHTML = `
