@@ -616,7 +616,29 @@ select option { background: #0B1020; color: #F4F7FF; }
         <textarea id="textInput" placeholder="Message..." rows="1" style="flex: 1; background: transparent; border: none; color: white; outline: none; font-size: 15px; padding: 8px; resize: none; max-height: 80px; font-family: inherit;"></textarea>
         <button id="attachBtn" style="background: none; border: none; font-size: 22px; color: #9AA8C2; cursor: pointer;">📎</button>
         <button id="cameraBtn" style="background: none; border: none; font-size: 22px; color: #9AA8C2; cursor: pointer;">📷</button>
+        
     </div>
+    <!-- ATTACHMENT BOTTOM SHEET -->
+<div id="attachSheet" style="display:none; position:fixed; bottom:0; left:0; width:100%; background:#151D30; border-top-left-radius:20px; border-top-right-radius:20px; padding:20px; z-index:9999; box-shadow:0 -4px 20px rgba(0,0,0,0.5);">
+    <div style="width:40px; height:4px; background:#29364B; border-radius:2px; margin:0 auto 20px;"></div>
+    
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:15px;">
+        <div id="sheetGallery" style="display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer;">
+            <div style="width:55px; height:55px; background:#202B3E; border-radius:50%; display:flex; justify-content:center; align-items:center; font-size:26px; color:#22D3EE;">🖼️</div>
+            <span style="color:#F4F7FF; font-size:13px;">Gallery</span>
+        </div>
+        
+        <div id="sheetRecorder" style="display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer;">
+            <div style="width:55px; height:55px; background:#202B3E; border-radius:50%; display:flex; justify-content:center; align-items:center; font-size:26px; color:#22D3EE;">🎙️</div>
+            <span style="color:#F4F7FF; font-size:13px;">Voice Recorder</span>
+        </div>
+        
+        <div id="sheetLocation" style="display:flex; flex-direction:column; align-items:center; gap:8px; cursor:pointer;">
+            <div style="width:55px; height:55px; background:#202B3E; border-radius:50%; display:flex; justify-content:center; align-items:center; font-size:26px; color:#22D3EE;">📍</div>
+            <span style="color:#F4F7FF; font-size:13px;">Location</span>
+        </div>
+    </div>
+</div>
     <button id="micSendBtn" style="background: #00BFA6; color: white; border: none; border-radius: 50%; width: 48px; height: 48px; font-size: 22px; cursor: pointer; display: flex; justify-content: center; align-items: center;">🎤</button>
 </div>
 <input type="file" id="galleryInput" accept="image/*,video/*" style="display: none;">
@@ -1190,8 +1212,24 @@ function handleImageFile(file) {
     reader.readAsDataURL(file);
 }
 
-if (attachBtn && galleryInput) {
-    attachBtn.addEventListener('click', () => galleryInput.click());
+// --- ATTACHMENT SHEET LOGIC ---
+const attachSheet = document.getElementById('attachSheet');
+const sheetGallery = document.getElementById('sheetGallery');
+const sheetRecorder = document.getElementById('sheetRecorder');
+const sheetLocation = document.getElementById('sheetLocation');
+
+if (attachBtn && attachSheet) {
+    attachBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        attachSheet.style.display = 'block';
+    });
+}
+
+if (sheetGallery && galleryInput) {
+    sheetGallery.addEventListener('click', () => {
+        attachSheet.style.display = 'none';
+        galleryInput.click();
+    });
     galleryInput.addEventListener('change', (e) => {
         if (e.target.files.length > 0) {
             handleImageFile(e.target.files[0]);
@@ -1199,6 +1237,42 @@ if (attachBtn && galleryInput) {
         }
     });
 }
+
+if (sheetRecorder) {
+    sheetRecorder.addEventListener('click', () => {
+        attachSheet.style.display = 'none';
+        alert("Voice Recorder coming in next step!");
+    });
+}
+
+if (sheetLocation) {
+    sheetLocation.addEventListener('click', () => {
+        attachSheet.style.display = 'none';
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition((pos) => {
+                const mapUrl = `https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+                addDoc(messagesRef, {
+                    sender: 'A',
+                    senderUid: auth.currentUser?.uid || 'unknown',
+                    original: 'Location',
+                    translated: 'Location',
+                    locationUrl: mapUrl,
+                    time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                    timestamp: Date.now()
+                });
+            }, () => alert("Location permission denied"));
+        } else {
+            alert("Location not supported");
+        }
+    });
+}
+
+// Close sheet when tapping outside
+document.addEventListener('click', (e) => {
+    if (attachSheet && attachSheet.style.display === 'block' && !attachSheet.contains(e.target) && e.target !== attachBtn) {
+        attachSheet.style.display = 'none';
+    }
+});
 if (cameraBtn && cameraInput) {
     cameraBtn.addEventListener('click', () => cameraInput.click());
     cameraInput.addEventListener('change', (e) => {
