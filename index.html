@@ -1255,90 +1255,135 @@ if (sheetGallery && galleryInput) {
     });
 }
 
-// --- VOICE RECORDER LOGIC ---
+// --- VOICE RECORDER LOGIC (with preview + send) ---
 let mediaRecorder = null;
 let audioChunks = [];
-let recordingStartTime = null;
+let currentAudioBlob = null;
+let recordingInProgress = false;
+let pendingAudioDataUrl = null;
 
-if (sheetRecorder) {
-    sheetRecorder.addEventListener('click', async () => {
-        attachSheet.style.display = 'none';
+function getSupportedAudioMimeType() {
+    if (typeof MediaRecorder === 'undefined') return '';
+    const types = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    for (const t of types) {
+        if (MediaRecorder.isTypeSupported(t)) return t;
+    }
+    return '';
+}
 
-        if (mediaRecorder && mediaRecorder.state === 'recording') {
-            // Stop recording
-            mediaRecorder.stop();
-            return;
+async function startRecording() {
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        const mimeType = getSupportedAudioMimeType();
+        mediaRecorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+        audioChunks = [];
+
+        mediaRecorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) audioChunks.push(e.data);
+        };
+
+        mediaRecorder.onstop = () => {
+            const blob = new Blob(audioChunks, { type: mediaRecorder.mimeType || 'audio/webm' });
+            const reader = new FileReader();
+            reader.onload = () => {
+                pendingAudioDataUrl = reader.result;
+                currentAudioBlob = blob;
+                showAudioPreview();
+            };
+            reader.readAsDataURL(blob);
+            stream.getTracks().forEach(t => t.stop());
+        };
+
+        mediaRecorder.start();
+        recordingInProgress = true;
+
+        const micBtnSafe = document.getElementById('micSendBtn');
+        if (micBtnSafe) {
+            micBtnSafe.innerText = '⏺';
+            micBtnSafe.style.background = '#F87171';
         }
 
-        try {
-            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-            audioChunks = [];
-            mediaRecorder = new MediaRecorder(stream);
-            recordingStartTime = Date.now();
-
-            mediaRecorder.ondataavailable = (e) => {
-                if (e.data.size > 0) audioChunks.push(e.data);
-            };
-
-            mediaRecorder.onstop = async () => {
-                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
-                const reader = new FileReader();
-                reader.onload = async () => {
-                    const audioDataUrl = reader.result;
-                    // Ensure < 900KB
-                    if (audioDataUrl.length > 900 * 1024) {
-                        alert("Recording too long. Please keep it under ~30 seconds.");
-                        return;
-                    }
-                    try {
-                        await addDoc(messagesRef, {
-                            sender: 'A',
-                            senderUid: auth.currentUser?.uid || 'unknown',
-                            type: 'audio',
-                            audioData: audioDataUrl,
-                            original: '[Voice message]',
-                            translated: '[Voice message]',
-                            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                            timestamp: Date.now()
-                        });
-                    } catch(e) { alert("Audio send failed: " + e.message); }
-                };
-                reader.readAsDataURL(audioBlob);
-                stream.getTracks().forEach(t => t.stop());
-            };
-
-            mediaRecorder.start();
-
-            // Show a simple "recording" indicator in the mic button
-            const micBtnSafe = document.getElementById('micSendBtn');
-            if (micBtnSafe) {
-                micBtnSafe.innerText = '⏺';
-                micBtnSafe.style.background = '#F87171';
+        setTimeout(() => {
+            if (mediaRecorder && mediaRecorder.state === 'recording') {
+                mediaRecorder.stop();
             }
+        }, 60000);
 
-            // Auto-stop after 30 seconds
-            setTimeout(() => {
-                if (mediaRecorder && mediaRecorder.state === 'recording') {
-                    mediaRecorder.stop();
-                }
-            }, 30000);
+    } catch (err) {
+        alert("Microphone access denied");
+    }
+}
 
-            // Listen for state changes to reset the button
-            mediaRecorder.onstop = (function(originalOnStop) {
-                return async function() {
-                    const micBtnSafe = document.getElementById('micSendBtn');
-                    if (micBtnSafe) {
-                        micBtnSafe.innerText = '🎤';
-                        micBtnSafe.style.background = '#00BFA6';
-                    }
-                    return originalOnStop.apply(this, arguments);
-                };
-            })(mediaRecorder.onstop);
+function stopRecording() {
+    if (mediaRecorder && mediaRecorder.state === 'recording') {
+        mediaRecorder.stop();
+    }
+    recordingInProgress = false;
+    const micBtnSafe = document.getElementById('micSendBtn');
+    if (micBtnSafe) {
+        micBtnSafe.innerText = '🎤';
+        micBtnSafe.style.background = '#00BFA6';
+    }
+}
 
-        } catch (err) {
-            alert("Microphone access denied or unavailable");
-        }
+function showAudioPreview() {
+    const oldPreview = document.getElementById('audioPreviewBar');
+    if (oldPreview) oldPreview.remove();
+
+    const bar = document.createElement('div');
+    bar.id = 'audioPreviewBar';
+    bar.style.cssText = 'position:fixed; bottom:70px; left:10px; right:10px; background:#151D30; border:1px solid #29364B; border-radius:12px; padding:10px; display:flex; align-items:center; gap:10px; z-index:9998;';
+    bar.innerHTML = `
+        <audio controls src="${pendingAudioDataUrl}" style="flex:1;"></audio>
+        <button id="audioSendBtn" style="background:#00BFA6; color:white; border:none; border-radius:50%; width:40px; height:40px; font-size:18px; cursor:pointer;">➤</button>
+        <button id="audioCancelBtn" style="background:#F87171; color:white; border:none; border-radius:50%; width:40px; height:40px; font-size:18px; cursor:pointer;">✕</button>
+    `;
+    document.body.appendChild(bar);
+
+    document.getElementById('audioSendBtn').addEventListener('click', async () => {
+        if (!pendingAudioDataUrl) return;
+        try {
+            await addDoc(messagesRef, {
+                sender: 'A',
+                senderUid: auth.currentUser?.uid || 'unknown',
+                type: 'audio',
+                audioData: pendingAudioDataUrl,
+                original: '[Voice message]',
+                translated: '[Voice message]',
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                timestamp: Date.now()
+            });
+        } catch(e) { alert("Audio send failed: " + e.message); }
+        bar.remove();
+        pendingAudioDataUrl = null;
+        currentAudioBlob = null;
     });
+
+    document.getElementById('audioCancelBtn').addEventListener('click', () => {
+        bar.remove();
+        pendingAudioDataUrl = null;
+        currentAudioBlob = null;
+    });
+}
+
+// Sheet Recorder button starts recording
+if (sheetRecorder) {
+    sheetRecorder.addEventListener('click', () => {
+        attachSheet.style.display = 'none';
+        startRecording();
+    });
+}
+
+// Mic button also stops recording if active (capture phase)
+const micBtnRecorder = document.getElementById('micSendBtn');
+if (micBtnRecorder) {
+    micBtnRecorder.addEventListener('click', (e) => {
+        if (recordingInProgress) {
+            e.stopImmediatePropagation();
+            e.preventDefault();
+            stopRecording();
+        }
+    }, true);
 }
 
 if (sheetLocation) {
