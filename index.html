@@ -614,7 +614,7 @@ select option { background: #0B1020; color: #F4F7FF; }
     <button id="emojiBtn" style="background: none; border: none; font-size: 26px; cursor: pointer; padding: 0 5px;">😊</button>
     <div style="flex: 1; display: flex; align-items: center; background: #151D30; border: 1px solid #29364B; border-radius: 24px; padding: 4px 10px; gap: 8px;">
         <textarea id="textInput" placeholder="Message..." rows="1" style="flex: 1; background: transparent; border: none; color: white; outline: none; font-size: 15px; padding: 8px; resize: none; max-height: 80px; font-family: inherit;"></textarea>
-        <button id="attachBtn" style="background: none; border: none; font-size: 22px; color: #9AA8C2; cursor: pointer;">📎</button>
+        <button id="attachBtn" style="background: none; border: none; font-size: 22px; color: #9AA8C2; cursor: pointer; margin-right: 10px;">📎</button>
         <button id="cameraBtn" style="background: none; border: none; font-size: 22px; color: #9AA8C2; cursor: pointer;">📷</button>
         
     </div>
@@ -788,6 +788,15 @@ onAuthStateChanged(auth, (user) => {
                 document.body.appendChild(overlay);
             });
         }
+    } else if (data.type === 'audio' && data.audioData) {
+    // Audio message
+    div.innerHTML = `
+        <audio controls style="max-width:220px;">
+            <source src="${data.audioData}" type="audio/webm">
+            Your browser does not support audio.
+        </audio>
+        <div class="msg-meta"><span>${data.time || ''}</span><span class="checkmark read">✓✓</span></div>
+    `;
     } else if (data.locationUrl) {
     // Location message — clickable map link
     div.innerHTML = `
@@ -1246,10 +1255,89 @@ if (sheetGallery && galleryInput) {
     });
 }
 
+// --- VOICE RECORDER LOGIC ---
+let mediaRecorder = null;
+let audioChunks = [];
+let recordingStartTime = null;
+
 if (sheetRecorder) {
-    sheetRecorder.addEventListener('click', () => {
+    sheetRecorder.addEventListener('click', async () => {
         attachSheet.style.display = 'none';
-        alert("Voice Recorder coming in next step!");
+
+        if (mediaRecorder && mediaRecorder.state === 'recording') {
+            // Stop recording
+            mediaRecorder.stop();
+            return;
+        }
+
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            audioChunks = [];
+            mediaRecorder = new MediaRecorder(stream);
+            recordingStartTime = Date.now();
+
+            mediaRecorder.ondataavailable = (e) => {
+                if (e.data.size > 0) audioChunks.push(e.data);
+            };
+
+            mediaRecorder.onstop = async () => {
+                const audioBlob = new Blob(audioChunks, { type: 'audio/webm' });
+                const reader = new FileReader();
+                reader.onload = async () => {
+                    const audioDataUrl = reader.result;
+                    // Ensure < 900KB
+                    if (audioDataUrl.length > 900 * 1024) {
+                        alert("Recording too long. Please keep it under ~30 seconds.");
+                        return;
+                    }
+                    try {
+                        await addDoc(messagesRef, {
+                            sender: 'A',
+                            senderUid: auth.currentUser?.uid || 'unknown',
+                            type: 'audio',
+                            audioData: audioDataUrl,
+                            original: '[Voice message]',
+                            translated: '[Voice message]',
+                            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+                            timestamp: Date.now()
+                        });
+                    } catch(e) { alert("Audio send failed: " + e.message); }
+                };
+                reader.readAsDataURL(audioBlob);
+                stream.getTracks().forEach(t => t.stop());
+            };
+
+            mediaRecorder.start();
+
+            // Show a simple "recording" indicator in the mic button
+            const micBtnSafe = document.getElementById('micSendBtn');
+            if (micBtnSafe) {
+                micBtnSafe.innerText = '⏺';
+                micBtnSafe.style.background = '#F87171';
+            }
+
+            // Auto-stop after 30 seconds
+            setTimeout(() => {
+                if (mediaRecorder && mediaRecorder.state === 'recording') {
+                    mediaRecorder.stop();
+                }
+            }, 30000);
+
+            // Listen for state changes to reset the button
+            mediaRecorder.onstop = (function(originalOnStop) {
+                return async function() {
+                    const micBtnSafe = document.getElementById('micSendBtn');
+                    if (micBtnSafe) {
+                        micBtnSafe.innerText = '🎤';
+                        micBtnSafe.style.background = '#00BFA6';
+                    }
+                    return originalOnStop.apply(this, arguments);
+                };
+            })(mediaRecorder.onstop);
+
+        } catch (err) {
+            alert("Microphone access denied or unavailable");
+        }
     });
 }
 
