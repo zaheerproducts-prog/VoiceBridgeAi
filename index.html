@@ -573,41 +573,47 @@ select option { background: #0B1020; color: #F4F7FF; }
         <span onclick="toggleMenu()" style="cursor: pointer; font-weight: bold; font-size: 24px;">⋮</span>
     </div>
 </div>
-            <div class="lang-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #151D30; border-bottom: 1px solid #29364B; z-index: 10;">
-                <select id="langA" style="width: 42%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white;">
-    <option value="ur-PK">Urdu</option>
-    <option value="en-US">English</option>
-    <option value="ar-SA">Arabic</option>
-    <option value="es-ES">Spanish</option>
-    <option value="fr-FR">French</option>
-    <option value="zh-CN">Chinese</option>
-    <option value="ja-JP">Japanese</option>
-    <option value="hi-IN">Hindi</option>
-    <option value="bn-IN">Bengali</option>
-    <option value="ru-RU">Russian</option>
-    <option value="pt-BR">Portuguese</option>
-    <option value="de-DE">German</option>
-    <option value="id-ID">Indonesian</option>
-    <option value="tr-TR">Turkish</option>
-</select>
-                <span style="color: #22D3EE; font-size: 20px; cursor: pointer;" onclick="swapLanguages()">⇄</span>
-                <select id="langB" style="width: 42%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white;">
-    <option value="en-US">English</option>
-    <option value="ur-PK">Urdu</option>
-    <option value="ar-SA">Arabic</option>
-    <option value="es-ES">Spanish</option>
-    <option value="fr-FR">French</option>
-    <option value="zh-CN">Chinese</option>
-    <option value="ja-JP">Japanese</option>
-    <option value="hi-IN">Hindi</option>
-    <option value="bn-IN">Bengali</option>
-    <option value="ru-RU">Russian</option>
-    <option value="pt-BR">Portuguese</option>
-    <option value="de-DE">German</option>
-    <option value="id-ID">Indonesian</option>
-    <option value="tr-TR">Turkish</option>
-</select>
-            </div>
+            <div class="lang-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #151D30; border-bottom: 1px solid #29364B; flex-shrink: 0; z-index: 10; gap: 10px;">
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+        <label style="color: #22D3EE; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">My Language</label>
+        <select id="langA" style="width: 100%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white; font-size: 14px; outline: none;">
+            <option value="ur-PK">🇵🇰 Urdu</option>
+            <option value="en-US">🇺🇸 English</option>
+            <option value="ar-SA">🇸🇦 Arabic</option>
+            <option value="es-ES">🇪🇸 Spanish</option>
+            <option value="fr-FR">🇫🇷 French</option>
+            <option value="zh-CN">🇨🇳 Chinese</option>
+            <option value="ja-JP">🇯🇵 Japanese</option>
+            <option value="hi-IN">🇮🇳 Hindi</option>
+            <option value="bn-IN">🇧🇩 Bengali</option>
+            <option value="ru-RU">🇷🇺 Russian</option>
+            <option value="pt-BR">🇧🇷 Portuguese</option>
+            <option value="de-DE">🇩🇪 German</option>
+            <option value="id-ID">🇮🇩 Indonesian</option>
+            <option value="tr-TR">🇹🇷 Turkish</option>
+        </select>
+    </div>
+    <button onclick="swapLanguages()" style="background: none; border: none; font-size: 20px; color: #22D3EE; cursor: pointer; padding: 0 5px; margin-top: 18px;">⇄</button>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
+        <label style="color: #22D3EE; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Other Person's Language</label>
+        <select id="langB" style="width: 100%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white; font-size: 14px; outline: none;">
+            <option value="en-US">🇺🇸 English</option>
+            <option value="ur-PK">🇵🇰 Urdu</option>
+            <option value="ar-SA">🇸🇦 Arabic</option>
+            <option value="es-ES">🇪🇸 Spanish</option>
+            <option value="fr-FR">🇫🇷 French</option>
+            <option value="zh-CN">🇨🇳 Chinese</option>
+            <option value="ja-JP">🇯🇵 Japanese</option>
+            <option value="hi-IN">🇮🇳 Hindi</option>
+            <option value="bn-IN">🇧🇩 Bengali</option>
+            <option value="ru-RU">🇷🇺 Russian</option>
+            <option value="pt-BR">🇧🇷 Portuguese</option>
+            <option value="de-DE">🇩🇪 German</option>
+            <option value="id-ID">🇮🇩 Indonesian</option>
+            <option value="tr-TR">🇹🇷 Turkish</option>
+        </select>
+    </div>
+</div>
             <div id="chatContainer" style="flex: 1; min-height: 0; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px;"></div>
 <!-- WHATSAPP-STYLE MESSAGE COMPOSER -->
 <div class="bottom-bar" id="bottomBar" style="display: flex; align-items: center; gap: 8px; padding: 10px; background: #0B1220; border-top: 1px solid #29364B;">
