@@ -1341,23 +1341,24 @@ function showAudioPreview() {
     document.body.appendChild(bar);
 
     document.getElementById('audioSendBtn').addEventListener('click', async () => {
-        if (!pendingAudioDataUrl) return;
-        try {
-            await addDoc(messagesRef, {
-                sender: 'A',
-                senderUid: auth.currentUser?.uid || 'unknown',
-                type: 'audio',
-                audioData: pendingAudioDataUrl,
-                original: '[Voice message]',
-                translated: '[Voice message]',
-                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-                timestamp: Date.now()
-            });
-        } catch(e) { alert("Audio send failed: " + e.message); }
-        bar.remove();
-        pendingAudioDataUrl = null;
-        currentAudioBlob = null;
-    });
+    if (!pendingAudioDataUrl) return;
+    const dataToSend = pendingAudioDataUrl;
+    bar.remove();
+    pendingAudioDataUrl = null;
+    currentAudioBlob = null;
+    try {
+        await addDoc(messagesRef, {
+            sender: 'A',
+            senderUid: auth.currentUser?.uid || 'unknown',
+            type: 'audio',
+            audioData: dataToSend,
+            original: '[Voice message]',
+            translated: '[Voice message]',
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+            timestamp: Date.now()
+        });
+    } catch(e) { alert("Audio send failed: " + e.message); }
+});
 
     document.getElementById('audioCancelBtn').addEventListener('click', () => {
         bar.remove();
