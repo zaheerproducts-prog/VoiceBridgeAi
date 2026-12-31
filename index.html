@@ -576,6 +576,7 @@ select option { background: #0B1020; color: #F4F7FF; }
             <div class="lang-bar" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 15px; background: #151D30; border-bottom: 1px solid #29364B; flex-shrink: 0; z-index: 10; gap: 10px;">
     <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
         <label style="color: #22D3EE; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">My Language</label>
+        <img id="flagA" src="https://flagcdn.com/w40/pk.png" alt="flag" style="width:24px; height:16px; border-radius:2px; margin-right:6px; vertical-align:middle;">
         <select id="langA" style="width: 100%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white; font-size: 14px; outline: none;">
             <option value="ur-PK">🇵🇰 Urdu</option>
             <option value="en-US">🇺🇸 English</option>
@@ -596,6 +597,7 @@ select option { background: #0B1020; color: #F4F7FF; }
     <button onclick="swapLanguages()" style="background: none; border: none; font-size: 20px; color: #22D3EE; cursor: pointer; padding: 0 5px; margin-top: 18px;">⇄</button>
     <div style="flex: 1; display: flex; flex-direction: column; gap: 4px;">
         <label style="color: #22D3EE; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">Other Person's Language</label>
+        <img id="flagB" src="https://flagcdn.com/w40/us.png" alt="flag" style="width:24px; height:16px; border-radius:2px; margin-right:6px; vertical-align:middle;">
         <select id="langB" style="width: 100%; padding: 8px; background: #0B1020; border: 1px solid #29364B; border-radius: 8px; color: white; font-size: 14px; outline: none;">
             <option value="en-US">🇺🇸 English</option>
             <option value="ur-PK">🇵🇰 Urdu</option>
@@ -1431,6 +1433,28 @@ if (cameraBtn && cameraInput) {
     });
 }
 })();
+   // --- FLAG UPDATER ---
+const flagMap = {
+    'ur-PK': 'pk', 'en-US': 'us', 'ar-SA': 'sa', 'es-ES': 'es',
+    'fr-FR': 'fr', 'zh-CN': 'cn', 'ja-JP': 'jp', 'hi-IN': 'in',
+    'bn-IN': 'bd', 'ru-RU': 'ru', 'pt-BR': 'br', 'de-DE': 'de',
+    'id-ID': 'id', 'tr-TR': 'tr'
+};
+
+function updateFlags() {
+    const a = document.getElementById('langA')?.value;
+    const b = document.getElementById('langB')?.value;
+    const flagA = document.getElementById('flagA');
+    const flagB = document.getElementById('flagB');
+    if (flagA && a && flagMap[a]) flagA.src = `https://flagcdn.com/w40/${flagMap[a]}.png`;
+    if (flagB && b && flagMap[b]) flagB.src = `https://flagcdn.com/w40/${flagMap[b]}.png`;
+}
+
+const langAEl = document.getElementById('langA');
+const langBEl = document.getElementById('langB');
+if (langAEl) langAEl.addEventListener('change', updateFlags);
+if (langBEl) langBEl.addEventListener('change', updateFlags);
+updateFlags(); // run once on load
    </script>
 </body>
 </html>
