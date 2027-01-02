@@ -741,9 +741,10 @@ onAuthStateChanged(auth, (user) => {
         };
 
         window.swapLanguages = () => {
-            const a = document.getElementById('langA'); const b = document.getElementById('langB');
-            const temp = a.value; a.value = b.value; b.value = temp;
-        };
+    const a = document.getElementById('langA'); const b = document.getElementById('langB');
+    const temp = a.value; a.value = b.value; b.value = temp;
+    if (typeof updateFlags === 'function') updateFlags();
+};
 
         // Profile Save
         window.saveProfile = async () => {
